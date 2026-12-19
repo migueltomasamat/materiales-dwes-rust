@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Migraciones forward-only y modelos tipados en Laravel Rust</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+    --line:#cbd5e1; --accent:#c2410c; --ok:#15803d; --ok-bg:#dcfce7; --ok-fg:#14532d;
+    --blue:#1d4ed8; --blue-bg:#dbeafe;
+  }
+  [data-theme="dark"]{
+    --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --ink:#f1f5f9; --muted:#94a3b8;
+    --line:#334155; --accent:#fb923c; --ok:#4ade80; --ok-bg:#86efac; --ok-fg:#052e16;
+    --blue:#60a5fa; --blue-bg:#172554;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;max-width:980px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .title{font-weight:800;font-size:1rem}
+  .sub{font-size:.82rem;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:.82rem;font-weight:600;cursor:pointer}
+  button.play{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok)}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  @media(max-width:740px){.flow{grid-template-columns:repeat(2,1fr)}}
+  .node{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:12px;opacity:.55;transition:all .25s}
+  .node.lit{opacity:1;border-color:var(--accent);transform:translateY(-2px)}
+  .node h3{margin:0 0 6px;font-size:.88rem}
+  .node p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.4}
+  .sql{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;margin-bottom:10px;white-space:pre-wrap;overflow-x:auto}
+  .detail{border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;padding:12px 14px;font-size:.85rem;line-height:1.5}
+  .foot{display:flex;justify-content:space-between;margin-top:10px;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="top">
+    <div>
+      <div class="title">Acceso a datos en Laravel for Rust v0.4 (UD6 · RA6)</div>
+      <div class="sub">Migraciones <em>forward-only</em> compiladas, modelos <code>#[model]</code> y carga sin N+1 en <code>inmobiliaria-laravel-rust</code></div>
+    </div>
+    <div class="controls">
+      <button class="play" id="btnPlay" type="button">▶ Play</button>
+      <button data-step="0" class="active" type="button">1. Migración</button>
+      <button data-step="1" type="button">2. #[model]</button>
+      <button data-step="2" type="button">3. .with() sin N+1</button>
+      <button data-step="3" type="button">4. db::query!</button>
+      <button id="btnReset" type="button">Reiniciar</button>
+    </div>
+  </div>
+  <div class="flow">
+    <div class="node lit" id="n0"><h3>1. Forward-only</h3><p>Sin <code>down()</code> ni <code>rollback</code>; compiladas dentro del binario.</p></div>
+    <div class="node" id="n1"><h3>2. Columnas tipadas</h3><p><code>Inmueble::precio.le(250_000)</code> se valida al compilar.</p></div>
+    <div class="node" id="n2"><h3>3. Eager loading</h3><p>Sin <em>lazy loading</em> implícito: exige <code>.with((...))</code>.</p></div>
+    <div class="node" id="n3"><h3>4. SQL parametrizado</h3><p><code>db::query!</code> enlaza parámetros y bloquea SQL Injection.</p></div>
+  </div>
+  <div class="sql" id="code"></div>
+  <div class="detail" id="detail"></div>
+  <div class="foot">
+    <span>Drivers nativos por <em>feature</em> Cargo: <code>database-sqlite</code> (tests en memoria) y <code>database-postgres</code> (PostgreSQL 18).</span>
+    <span id="stepLabel">Paso 1 / 4</span>
+  </div>
+</div>
+<script>
+const STEPS = [
+  {
+    code: `// database/migrations/0001_01_01_000004_create_inmobiliaria_tables.rs\npub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {\n    tx.schema().create("inmuebles", |table| {\n        table.id();\n        table.foreign_id("ciudad_id").references("ciudades").cascade_on_delete();\n        table.string("referencia_catastral").length(20).unique();\n        table.big_integer("precio");\n    }).await\n}`,
+    detail: "<strong>1. Migraciones forward-only transaccionales:</strong> <code>laravel::db::migrations!</code> incrusta cada archivo <code>.rs</code> en el ejecutable. En producción no se hace <code>rollback</code>; cualquier cambio se aplica con una nueva migración hacia adelante."
+  },
+  {
+    code: `#[model(table = "inmuebles")]\npub struct Inmueble {\n    pub id: i64,\n    pub precio: i64,\n    #[belongs_to] pub ciudad: BelongsTo<Ciudad>,\n    #[has_one]    pub perfil: HasOne<Option<Perfil>>,\n}\n// Comparar Inmueble::precio.le("caro") falla EN COMPILACIÓN ❌`,
+    detail: "<strong>2. Modelos comprobados al compilar:</strong> la macro <code>#[model]</code> genera constantes tipadas por cada columna y deriva <code>Clone</code>, <code>Debug</code> y <code>Serialize</code> automáticamente."
+  },
+  {
+    code: `let inmuebles = Inmueble::query()\n    .filter(Inmueble::disponible.eq(true))\n    .with((Inmueble::ciudad, Inmueble::perfil)) // 3 consultas fijas (O(1))\n    .order_by(Inmueble::precio.asc())\n    .get().await?;`,
+    detail: "<strong>3. Cero problema N+1 por diseño:</strong> a diferencia de Eloquent en PHP, Laravel for Rust deshabilita el <em>lazy loading</em> implícito. Debes declarar explícitamente <code>.with(...)</code> para cargar relaciones en lote."
+  },
+  {
+    code: `let max_precio = 250_000_i64;\nlet filas = db::query!(\n    "SELECT titulo, precio FROM inmuebles WHERE precio <= {max_precio}"\n).select().await?; // Bind seguro ($1 / ?), inmune a SQL Injection`,
+    detail: "<strong>4. SQL directo seguro y drivers nativos:</strong> cuando necesitas SQL analítico (CTEs, <code>RANK() OVER</code>), <code>db::query!</code> captura variables Rust como parámetros preparados sin concatenar cadenas."
+  }
+];
+let cur = 0, timer = null;
+const id = new URLSearchParams(location.search).get("id") || "laravel-rust-modelos-migraciones";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sendHeight(){
+  const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height + 28);
+  parent.postMessage({ type:"anatomy-resize", id, height:h }, "*");
+}
+function render(i){
+  cur = i;
+  for(let k=0;k<4;k++) document.getElementById("n"+k).classList.toggle("lit", k===i);
+  document.getElementById("code").textContent = STEPS[i].code;
+  document.getElementById("detail").innerHTML = STEPS[i].detail;
+  document.getElementById("stepLabel").textContent = `Paso ${i+1} / 4`;
+  document.querySelectorAll("button[data-step]").forEach(b=>b.classList.toggle("active", Number(b.dataset.step)===i));
+  sendHeight();
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; document.getElementById("btnPlay").textContent="▶ Play"; } }
+document.querySelectorAll("button[data-step]").forEach(b=>b.addEventListener("click", ()=>{ stopPlay(); render(Number(b.dataset.step)); }));
+document.getElementById("btnReset").addEventListener("click", ()=>{ stopPlay(); render(0); });
+document.getElementById("btnPlay").addEventListener("click", ()=>{
+  if(timer){ stopPlay(); return; }
+  document.getElementById("btnPlay").textContent = "⏸ Pausa";
+  if(cur === 3) render(0);
+  timer = setInterval(()=>{ if(cur < 3) render(cur+1); else stopPlay(); }, reduced ? 800 : 2000);
+});
+window.addEventListener("message", e=>{
+  if(e.data && e.data.type === "anatomy-theme"){
+    document.documentElement.dataset.theme = e.data.theme === "dark" ? "dark" : "light";
+    sendHeight();
+  }
+});
+new ResizeObserver(sendHeight).observe(document.getElementById("root"));
+render(0);
+</script>
+</body>
+</html>

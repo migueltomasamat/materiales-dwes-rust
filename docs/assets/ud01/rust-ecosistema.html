@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ecosistema Rust 1.100 para desarrollo web servidor</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+    --line:#cbd5e1; --accent:#c2410c; --accent-soft:#ffedd5; --navy:#1e3a5f;
+    --ok:#15803d; --ok-bg:#dcfce7; --ok-fg:#14532d; --blue:#1d4ed8; --blue-bg:#dbeafe;
+    --violet:#6d28d9; --violet-bg:#ede9fe;
+  }
+  [data-theme="dark"]{
+    --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --ink:#f1f5f9; --muted:#94a3b8;
+    --line:#334155; --accent:#fb923c; --accent-soft:#431407; --navy:#38bdf8;
+    --ok:#4ade80; --ok-bg:#86efac; --ok-fg:#052e16; --blue:#60a5fa; --blue-bg:#1e3a5f;
+    --violet:#a78bfa; --violet-bg:#2e1065;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;max-width:980px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .title{font-weight:800;font-size:1rem;color:var(--ink)}
+  .sub{font-size:.82rem;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:.82rem;font-weight:600;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+  button:hover{border-color:var(--accent)}
+  button.play{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok)}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .stage{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 14px}
+  @media(max-width:740px){.stage{grid-template-columns:repeat(2,1fr)}}
+  .box{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:12px;transition:all .25s ease;opacity:.55}
+  .box.lit{opacity:1;border-color:var(--accent);box-shadow:0 6px 18px rgba(194,65,12,.16);transform:translateY(-2px)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:6px}
+  .box h3{margin:0 0 6px;font-size:.92rem}
+  .box p{margin:0;font-size:.8rem;color:var(--muted);line-height:1.4}
+  .pill-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .pill{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;padding:2px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+  .detail{border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;padding:12px 14px;font-size:.86rem;line-height:1.5}
+  .detail strong{color:var(--accent)}
+  .footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="top">
+    <div>
+      <div class="title">Ecosistema Rust 1.100 (Edition 2024) en Entorno Servidor</div>
+      <div class="sub">Del código fuente al binario nativo sin intérprete ni máquina virtual</div>
+    </div>
+    <div class="controls">
+      <button class="play" id="btnPlay" type="button">▶ Play</button>
+      <button data-step="0" class="active" type="button">1. Toolchain</button>
+      <button data-step="1" type="button">2. Cargo y Crates</button>
+      <button data-step="2" type="button">3. Tokio + HTTP</button>
+      <button data-step="3" type="button">4. Laravel Rust</button>
+      <button id="btnReset" type="button">Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="box lit" id="c0">
+      <span class="badge">Fase 1 · Compilación</span>
+      <h3>rustc + Clippy + rustfmt</h3>
+      <p>Comprueba tipos, <em>ownership</em> y seguridad de memoria antes de ejecutar una sola petición.</p>
+      <div class="pill-row"><span class="pill">rustc 1.100</span><span class="pill">clippy</span><span class="pill">rustfmt</span></div>
+    </div>
+    <div class="box" id="c1">
+      <span class="badge">Fase 2 · Paquetes</span>
+      <h3>Cargo + Cargo.lock</h3>
+      <p>Gestor oficial de dependencias, compilación, <em>workspaces</em>, documentación y tests integrados.</p>
+      <div class="pill-row"><span class="pill">cargo test</span><span class="pill">cargo doc</span><span class="pill">crates.io</span></div>
+    </div>
+    <div class="box" id="c2">
+      <span class="badge">Fase 3 · Concurrencia</span>
+      <h3>TcpListener → Tokio</h3>
+      <p>En UD2–UD5 entendemos HTTP puro; en UD5–UD9 escalamos con tareas <code>async/await</code> sobre Tokio.</p>
+      <div class="pill-row"><span class="pill">netflix-rust</span><span class="pill">Tokio</span><span class="pill">Axum</span></div>
+    </div>
+    <div class="box" id="c3">
+      <span class="badge">Fase 4 · Full-Stack</span>
+      <h3>Laravel for Rust v0.4</h3>
+      <p>Modelos tipados, migraciones <em>forward-only</em>, <code>Valid&lt;T&gt;</code>, <code>#[policy]</code>, colas y <code>#[workflow]</code>.</p>
+      <div class="pill-row"><span class="pill">#[model]</span><span class="pill">Inertia v3</span><span class="pill">#[laravel::test]</span></div>
+    </div>
+  </div>
+
+  <div class="detail" id="detail"></div>
+
+  <div class="footer">
+    <span>Comparativa rápida: PHP interpreta cada petición (PHP-FPM); Rust compila un único binario nativo persistente en memoria.</span>
+    <span id="stepLabel">Paso 1 / 4</span>
+  </div>
+</div>
+<script>
+const STEPS = [
+  "<strong>1. Toolchain oficial (rustup):</strong> <code>rustc</code> compila a código máquina nativo con seguridad de memoria sin recolector de basura (GC). <code>cargo clippy</code> y <code>rustfmt</code> sustituyen a PHPStan y Pint desde el primer día.",
+  "<strong>2. Cargo unifica todo el flujo:</strong> sustituye simultáneamente a Composer, PHPUnit y phpDocumentor. <code>Cargo.lock</code> congela las versiones exactas para que el proyecto compile igual en el aula y en CI/CD.",
+  "<strong>3. Dos etapas en el módulo:</strong> en UD2–UD5 construimos <code>netflix-rust</code> sin framework sobre <code>std::net::TcpListener</code>; al cerrar UD5 damos el salto a <code>async/await</code> y al runtime Tokio.",
+  "<strong>4. Laravel for Rust v0.4 (beta) en UD6–UD9:</strong> aporta productividad de framework (<code>#[model]</code>, <code>Valid&lt;T&gt;</code>, <code>#[policy]</code>, colas, workflows duraderos e Inertia v3) manteniendo la velocidad y el tipado estático de Rust."
+];
+let cur = 0, timer = null;
+const id = new URLSearchParams(location.search).get("id") || "rust-ecosistema";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sendHeight(){
+  const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height + 28);
+  parent.postMessage({ type:"anatomy-resize", id, height:h }, "*");
+}
+function render(i){
+  cur = i;
+  for(let k=0;k<4;k++){
+    document.getElementById("c"+k).classList.toggle("lit", k===i);
+  }
+  document.querySelectorAll("button[data-step]").forEach(b=>b.classList.toggle("active", Number(b.dataset.step)===i));
+  document.getElementById("detail").innerHTML = STEPS[i];
+  document.getElementById("stepLabel").textContent = `Paso ${i+1} / 4`;
+  sendHeight();
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; document.getElementById("btnPlay").textContent="▶ Play"; } }
+document.querySelectorAll("button[data-step]").forEach(b=>b.addEventListener("click", ()=>{ stopPlay(); render(Number(b.dataset.step)); }));
+document.getElementById("btnReset").addEventListener("click", ()=>{ stopPlay(); render(0); });
+document.getElementById("btnPlay").addEventListener("click", ()=>{
+  if(timer){ stopPlay(); return; }
+  document.getElementById("btnPlay").textContent = "⏸ Pausa";
+  if(cur === 3) render(0);
+  timer = setInterval(()=>{
+    if(cur < 3) render(cur+1);
+    else stopPlay();
+  }, reduced ? 800 : 2000);
+});
+window.addEventListener("message", e=>{
+  if(e.data && e.data.type === "anatomy-theme"){
+    document.documentElement.dataset.theme = e.data.theme === "dark" ? "dark" : "light";
+    sendHeight();
+  }
+});
+new ResizeObserver(sendHeight).observe(document.getElementById("root"));
+render(0);
+</script>
+</body>
+</html>

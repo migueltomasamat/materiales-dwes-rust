@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>POO clásica (Java/PHP) frente a Structs, Enums y Traits en Rust</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+    --line:#cbd5e1; --accent:#c2410c; --ok:#15803d; --ok-bg:#dcfce7; --ok-fg:#14532d;
+    --navy:#1e3a5f; --navy-bg:#e0f2fe;
+  }
+  [data-theme="dark"]{
+    --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --ink:#f1f5f9; --muted:#94a3b8;
+    --line:#334155; --accent:#fb923c; --ok:#4ade80; --ok-bg:#86efac; --ok-fg:#052e16;
+    --navy:#38bdf8; --navy-bg:#0c4a6e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;max-width:980px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .title{font-weight:800;font-size:1rem}
+  .sub{font-size:.82rem;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:.82rem;font-weight:600;cursor:pointer}
+  button.play{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok)}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:740px){.cols{grid-template-columns:1fr}}
+  .pane{border:2px solid var(--line);border-radius:12px;background:var(--card);padding:12px}
+  .pane.rust{border-color:var(--accent)}
+  .pane h3{margin:0 0 8px;font-size:.9rem;display:flex;justify-content:space-between}
+  .pane pre{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;line-height:1.5;white-space:pre-wrap;overflow-x:auto}
+  .detail{border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;padding:12px 14px;font-size:.85rem;line-height:1.5}
+  .foot{display:flex;justify-content:space-between;margin-top:10px;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="top">
+    <div>
+      <div class="title">Modelado del dominio: POO clásica vs Rust idiomático (UD4 · RA5)</div>
+      <div class="sub">Cómo trasladar los principios SOLID y MVC de <code>netflix-rust</code> sin herencia de clases</div>
+    </div>
+    <div class="controls">
+      <button class="play" id="btnPlay" type="button">▶ Play</button>
+      <button data-step="0" class="active" type="button">1. Encapsulación</button>
+      <button data-step="1" type="button">2. Enum vs Herencia</button>
+      <button data-step="2" type="button">3. Traits (Contratos)</button>
+      <button data-step="3" type="button">4. Result vs try/catch</button>
+      <button id="btnReset" type="button">Reiniciar</button>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="pane">
+      <h3><span>Java / PHP 8.6 (Herencia clásica)</span><span>1.º DAW</span></h3>
+      <pre id="left"></pre>
+    </div>
+    <div class="pane rust">
+      <h3><span>Rust 1.100 (Composición + Traits)</span><span>netflix-rust</span></h3>
+      <pre id="right"></pre>
+    </div>
+  </div>
+  <div class="detail" id="detail"></div>
+  <div class="foot">
+    <span>Mismos principios (encapsulación, polimorfismo, bajo acoplamiento), cero jerarquías frágiles.</span>
+    <span id="stepLabel">Paso 1 / 4</span>
+  </div>
+</div>
+<script>
+const STEPS = [
+  {
+    left: `class Pelicula {\n  private string $titulo;\n  private int $duracionMin;\n  public function __construct(...) { ... }\n}`,
+    right: `pub struct Pelicula {\n  pub id: u64,\n  pub titulo: String,\n  duracion_min: u16, // privado al módulo\n}\nimpl Pelicula {\n  pub fn nueva(...) -> Result<Self, ErrorCatalogo>\n}`,
+    detail: "<strong>1. Encapsulación por módulo:</strong> Rust separa datos (<code>struct</code>) de comportamiento (<code>impl</code>). Los constructores falibles devuelven <code>Result&lt;Self, ErrorCatalogo&gt;</code> para garantizar invariantes desde el nacimiento."
+  },
+  {
+    left: `abstract class Contenido { ... }\nclass Pelicula extends Contenido {}\nclass Serie extends Contenido {}\n// instanceof / downcast en runtime`,
+    right: `pub enum ItemCatalogo {\n  Pelicula(Pelicula),\n  Serie(Serie),\n}\n// match exhaustivo verificado al compilar:\nmatch item { Pelicula(p) => .., Serie(s) => .. }`,
+    detail: "<strong>2. Polimorfismo cerrado con <code>enum</code>:</strong> si el conjunto de variantes es conocido (Película / Serie), un <code>enum</code> algebraico evita punteros en el <em>heap</em> y obliga al compilador a revisar todos los casos."
+  },
+  {
+    left: `interface RepositorioCatalogo {\n  public function listar(): array;\n  public function guardar(Pelicula $p): void;\n}`,
+    right: `pub trait RepositorioCatalogo: Send + Sync {\n  fn listar(&self) -> Vec<ItemCatalogo>;\n  fn insertar_pelicula(&self, p: Pelicula)\n    -> Result<(), ErrorCatalogo>;\n}`,
+    detail: "<strong>3. Polimorfismo abierto con <code>trait</code>:</strong> los <em>traits</em> definen contratos (y métodos por defecto como <code>ficha_resumen()</code>) permitiendo inyectar <code>AlmacenMemoria</code> hoy y PostgreSQL mañana."
+  },
+  {
+    left: `try {\n  $p = new Pelicula("", 0);\n} catch (InvalidArgumentException $e) {\n  http_response_code(422);\n}`,
+    right: `#[derive(Debug, thiserror::Error)]\npub enum ErrorCatalogo {\n  #[error("título vacío")] TituloVacio,\n  #[error("duración inválida")] DuracionInvalida,\n}\nlet p = Pelicula::nueva(1, titulo, 120)?;`,
+    detail: "<strong>4. Errores como valores (<code>Result&lt;T, E&gt;</code>):</strong> sin excepciones ocultas. Cada firma declara exactamente si una operación puede fallar y se propaga limpiamente con el operador <code>?</code>."
+  }
+];
+let cur = 0, timer = null;
+const id = new URLSearchParams(location.search).get("id") || "traits-enums-vs-poo";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sendHeight(){
+  const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height + 28);
+  parent.postMessage({ type:"anatomy-resize", id, height:h }, "*");
+}
+function render(i){
+  cur = i;
+  document.getElementById("left").textContent = STEPS[i].left;
+  document.getElementById("right").textContent = STEPS[i].right;
+  document.getElementById("detail").innerHTML = STEPS[i].detail;
+  document.getElementById("stepLabel").textContent = `Paso ${i+1} / 4`;
+  document.querySelectorAll("button[data-step]").forEach(b=>b.classList.toggle("active", Number(b.dataset.step)===i));
+  sendHeight();
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; document.getElementById("btnPlay").textContent="▶ Play"; } }
+document.querySelectorAll("button[data-step]").forEach(b=>b.addEventListener("click", ()=>{ stopPlay(); render(Number(b.dataset.step)); }));
+document.getElementById("btnReset").addEventListener("click", ()=>{ stopPlay(); render(0); });
+document.getElementById("btnPlay").addEventListener("click", ()=>{
+  if(timer){ stopPlay(); return; }
+  document.getElementById("btnPlay").textContent = "⏸ Pausa";
+  if(cur === 3) render(0);
+  timer = setInterval(()=>{ if(cur < 3) render(cur+1); else stopPlay(); }, reduced ? 800 : 2000);
+});
+window.addEventListener("message", e=>{
+  if(e.data && e.data.type === "anatomy-theme"){
+    document.documentElement.dataset.theme = e.data.theme === "dark" ? "dark" : "light";
+    sendHeight();
+  }
+});
+new ResizeObserver(sendHeight).observe(document.getElementById("root"));
+render(0);
+</script>
+</body>
+</html>

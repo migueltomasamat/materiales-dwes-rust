@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ownership, Move y Borrowing en Rust</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f8fafc; --card:#ffffff; --ink:#0f172a; --muted:#475569;
+    --line:#cbd5e1; --accent:#c2410c; --ok:#15803d; --ok-bg:#dcfce7; --ok-fg:#14532d;
+    --err:#b91c1c; --err-bg:#fee2e2; --blue:#1d4ed8; --blue-bg:#dbeafe;
+  }
+  [data-theme="dark"]{
+    --bg:#0f172a; --panel:#1e293b; --card:#0b1220; --ink:#f1f5f9; --muted:#94a3b8;
+    --line:#334155; --accent:#fb923c; --ok:#4ade80; --ok-bg:#86efac; --ok-fg:#052e16;
+    --err:#f87171; --err-bg:#450a0a; --blue:#60a5fa; --blue-bg:#172554;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:12px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;max-width:980px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .title{font-weight:800;font-size:1rem}
+  .sub{font-size:.82rem;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font-size:.82rem;font-weight:600;cursor:pointer}
+  button.play{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok)}
+  button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:740px){.grid{grid-template-columns:1fr}}
+  .code{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;line-height:1.55;white-space:pre-wrap;overflow-x:auto}
+  .mem{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .mem-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);font-size:.8rem}
+  .mem-row.owner{border-color:var(--ok);background:var(--ok-bg);color:var(--ok-fg)}
+  .mem-row.moved{border-color:var(--err);background:var(--err-bg);opacity:.8}
+  .mem-row.borrow{border-color:var(--blue);background:var(--blue-bg)}
+  .tag{font-weight:700;font-size:.72rem;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+  .detail{border-left:4px solid var(--accent);background:var(--card);border-radius:0 10px 10px 0;padding:12px 14px;font-size:.85rem;line-height:1.5}
+  .foot{display:flex;justify-content:space-between;margin-top:10px;font-size:.78rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="root">
+  <div class="top">
+    <div>
+      <div class="title">Ownership, Move y Borrowing (&amp;T / &amp;mut T)</div>
+      <div class="sub">Cómo garantiza Rust seguridad de memoria sin recolector de basura en <code>netflix-rust</code></div>
+    </div>
+    <div class="controls">
+      <button class="play" id="btnPlay" type="button">▶ Play</button>
+      <button data-step="0" class="active" type="button">1. Propietario</button>
+      <button data-step="1" type="button">2. Move</button>
+      <button data-step="2" type="button">3. Préstamo &amp;T</button>
+      <button data-step="3" type="button">4. Mutable &amp;mut T</button>
+      <button id="btnReset" type="button">Reiniciar</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="code" id="code"></div>
+    <div class="mem" id="mem"></div>
+  </div>
+  <div class="detail" id="detail"></div>
+  <div class="foot">
+    <span>Regla de aula UD2–UD3: usa <code>&amp;T</code> cuando solo leas y <code>.clone()</code> sin miedo si te bloqueas.</span>
+    <span id="stepLabel">Paso 1 / 4</span>
+  </div>
+</div>
+<script>
+const STEPS = [
+  {
+    code: `let titulo = String::from("Dune: Parte Dos");\n// Stack: (ptr, len=15, cap=15)\n// Heap : "Dune: Parte Dos"`,
+    mem: [
+      { cls:"owner", left:"Stack · titulo", right:"Propietario único → Heap [\"Dune: Parte Dos\"]", tag:"OWNER" },
+      { cls:"", left:"Fin del ámbito }", right:"drop(titulo) libera automáticamente el Heap", tag:"RAII" }
+    ],
+    detail: "<strong>1. Un único propietario:</strong> cada valor en el <em>heap</em> (como un <code>String</code> o un <code>Vec</code>) tiene exactamente una variable propietaria. Al salir del ámbito <code>}</code>, Rust libera la memoria sin <em>garbage collector</em>."
+  },
+  {
+    code: `let titulo = String::from("Dune: Parte Dos");\nlet movido = titulo; // Ownership transferido\n// println!("{titulo}"); ❌ Error E0382: valor movido`,
+    mem: [
+      { cls:"moved", left:"Stack · titulo", right:"Invalidada en compilación (sin doble free)", tag:"MOVED" },
+      { cls:"owner", left:"Stack · movido", right:"Nuevo propietario → Heap [\"Dune: Parte Dos\"]", tag:"OWNER" }
+    ],
+    detail: "<strong>2. Semántica Move:</strong> asignar un <code>String</code> a otra variable transfiere la propiedad (no copia el buffer del <em>heap</em>). Si necesitas dos copias independientes en UD2–UD3, llama explícitamente a <code>titulo.clone()</code>."
+  },
+  {
+    code: `let titulo = String::from("Dune: Parte Dos");\nlet vista1: &str = &titulo;\nlet vista2: &str = &titulo;\nprintln!("{vista1} | {vista2}"); // ✅ Múltiples lectores`,
+    mem: [
+      { cls:"owner", left:"Stack · titulo", right:"Conserva la propiedad del Heap", tag:"OWNER" },
+      { cls:"borrow", left:"vista1 (&str) + vista2 (&str)", right:"Múltiples préstamos inmutables simultáneos", tag:"&T OK" }
+    ],
+    detail: "<strong>3. Préstamo inmutable (<code>&amp;T</code>):</strong> puedes prestar un valor a tantas funciones lectoras como quieras a la vez (p. ej. <code>escapar_html(&amp;pelicula.titulo)</code>) sin mover ni clonar nada."
+  },
+  {
+    code: `let mut catalogo = vec!["Dune"];\ncatalogo.push("Arrival"); // &mut exclusivo\n// No puede coexistir con un &catalogo activo`,
+    mem: [
+      { cls:"owner", left:"Stack · mut catalogo", right:"Préstamo mutable exclusivo (&mut Vec)", tag:"&mut T" },
+      { cls:"moved", left:"Otros lectores &catalogo", right:"Bloqueados mientras dure &mut (evita data races)", tag:"EXCLUSIVO" }
+    ],
+    detail: "<strong>4. Regla de oro del Borrow Checker:</strong> en un mismo instante puedes tener <em>muchas referencias inmutables</em> (<code>&amp;T</code>) <strong>O</strong> <em>una sola referencia mutable</em> (<code>&amp;mut T</code>), nunca ambas a la vez."
+  }
+];
+let cur = 0, timer = null;
+const id = new URLSearchParams(location.search).get("id") || "ownership-borrowing";
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function sendHeight(){
+  const h = Math.ceil(document.getElementById("root").getBoundingClientRect().height + 28);
+  parent.postMessage({ type:"anatomy-resize", id, height:h }, "*");
+}
+function render(i){
+  cur = i;
+  const s = STEPS[i];
+  document.getElementById("code").textContent = s.code;
+  document.getElementById("mem").innerHTML = s.mem.map(m=>`<div class="mem-row ${m.cls}"><div><strong>${m.left}</strong><br><small>${m.right}</small></div><span class="tag">${m.tag}</span></div>`).join("");
+  document.getElementById("detail").innerHTML = s.detail;
+  document.getElementById("stepLabel").textContent = `Paso ${i+1} / 4`;
+  document.querySelectorAll("button[data-step]").forEach(b=>b.classList.toggle("active", Number(b.dataset.step)===i));
+  sendHeight();
+}
+function stopPlay(){ if(timer){ clearInterval(timer); timer=null; document.getElementById("btnPlay").textContent="▶ Play"; } }
+document.querySelectorAll("button[data-step]").forEach(b=>b.addEventListener("click", ()=>{ stopPlay(); render(Number(b.dataset.step)); }));
+document.getElementById("btnReset").addEventListener("click", ()=>{ stopPlay(); render(0); });
+document.getElementById("btnPlay").addEventListener("click", ()=>{
+  if(timer){ stopPlay(); return; }
+  document.getElementById("btnPlay").textContent = "⏸ Pausa";
+  if(cur === 3) render(0);
+  timer = setInterval(()=>{ if(cur < 3) render(cur+1); else stopPlay(); }, reduced ? 800 : 2000);
+});
+window.addEventListener("message", e=>{
+  if(e.data && e.data.type === "anatomy-theme"){
+    document.documentElement.dataset.theme = e.data.theme === "dark" ? "dark" : "light";
+    sendHeight();
+  }
+});
+new ResizeObserver(sendHeight).observe(document.getElementById("root"));
+render(0);
+</script>
+</body>
+</html>

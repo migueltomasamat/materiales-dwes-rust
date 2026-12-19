@@ -1,0 +1,123 @@
+[project]
+site_name = "DWES · Desarrollo Web en Entorno Servidor (Rust)"
+site_description = "Apuntes de Desarrollo Web en Entorno Servidor (2.º DAW) en Rust 1.100 y Laravel for Rust (beta)"
+site_url = "https://migueltomasamat.github.io/materiales-dwes-rust/"
+repo_url = "https://github.com/migueltomasamat/materiales-dwes-rust"
+repo_name = "migueltomasamat/materiales-dwes-rust"
+copyright = "Desarrollo Web en Entorno Servidor (Rust · 2.º DAW) · Versión 0.1.0-alpha.1"
+
+nav = [
+    { "Inicio" = "index.md" },
+    { "Guía del Módulo" = [
+        { "Guía didáctica" = "guia/index.md" },
+        { "Resultados de aprendizaje y rúbricas" = [
+            { "RA1 · Selección de arquitecturas" = "guia/resultados-aprendizaje/ra1.md" },
+            { "RA2 · Código embebido y sintaxis" = "guia/resultados-aprendizaje/ra2.md" },
+            { "RA3 · Lógica, colecciones y formularios" = "guia/resultados-aprendizaje/ra3.md" },
+            { "RA4 · Estado, autenticación y seguridad" = "guia/resultados-aprendizaje/ra4.md" },
+            { "RA5 · Modelado del dominio y MVC" = "guia/resultados-aprendizaje/ra5.md" },
+            { "RA6 · Acceso a almacenes de datos" = "guia/resultados-aprendizaje/ra6.md" },
+            { "RA7 · Servicios web y APIs REST" = "guia/resultados-aprendizaje/ra7.md" },
+            { "RA8 · Frameworks web (Laravel Rust)" = "guia/resultados-aprendizaje/ra8.md" },
+            { "RA9 · Aplicaciones híbridas y escala" = "guia/resultados-aprendizaje/ra9.md" },
+        ] },
+        { "Instrumentos de evaluación" = [
+            { "Pruebas objetivas" = "guia/instrumentos/pruebas-objetivas.md" },
+            { "Observación directa" = "guia/instrumentos/observacion-directa.md" },
+            { "Actividades entregables" = "guia/instrumentos/actividades-entregables.md" },
+            { "Exposiciones" = "guia/instrumentos/exposiciones.md" },
+        ] },
+    ] },
+    { "Temario" = [
+        { "Mapa de unidades" = "temario/index.md" },
+        { "UD1 · Arquitecturas web y Rust" = "temario/ud01/index.md" },
+        { "UD2 · Fundamentos de Rust y HTTP" = "temario/ud02/index.md" },
+        { "UD3 · Colecciones, iteradores y formularios" = "temario/ud03/index.md" },
+        { "UD4 · Dominio, Traits, Enums y MVC" = "temario/ud04/index.md" },
+        { "UD5 · Estado, autenticación y Tokio" = "temario/ud05/index.md" },
+        { "UD6 · Acceso a datos con Laravel Rust" = "temario/ud06/index.md" },
+        { "UD7 · Desarrollo full-stack con Laravel Rust" = "temario/ud07/index.md" },
+        { "UD8 · Servicios web y APIs REST" = "temario/ud08/index.md" },
+        { "UD9 · Arquitectura empresarial, System Design y BI" = "temario/ud09/index.md" },
+    ] },
+    { "Boletines" = [
+        { "Índice de boletines" = "ejercicios/index.md" },
+        { "Boletín UD1" = "ejercicios/ud01.md" },
+        { "Boletín UD2" = "ejercicios/ud02.md" },
+        { "Boletín UD3" = "ejercicios/ud03.md" },
+        { "Boletín UD4" = "ejercicios/ud04.md" },
+        { "Boletín UD5" = "ejercicios/ud05.md" },
+        { "Boletín UD6" = "ejercicios/ud06.md" },
+        { "Boletín UD7" = "ejercicios/ud07.md" },
+        { "Boletín UD8" = "ejercicios/ud08.md" },
+        { "Boletín UD9" = "ejercicios/ud09.md" },
+    ] },
+    { "Recursos" = [
+        { "Centro de recursos" = "recursos/index.md" },
+        { "Repositorios de clase" = "recursos/repositorios.md" },
+        { "Bibliografía recomendada" = "recursos/bibliografia/index.md" },
+        { "Manuales adicionales" = "recursos/manuales/index.md" },
+        { "Referencias y documentación" = "recursos/referencias.md" },
+        { "Vídeos explicativos" = "recursos/videos.md" },
+        { "Enlaces interesantes" = "recursos/enlaces.md" },
+    ] },
+    { "Dudas (Beta)" = "dudas-rust.md" },
+    { "Versiones" = "versiones.md" },
+]
+
+extra_css = [
+    "stylesheets/extra.css",
+]
+
+extra_javascript = [
+    "javascripts/toc-toggle.js",
+    "javascripts/anatomy-embed.js",
+    "javascripts/pdf-export.js",
+    "javascripts/criterios-filter.js",
+]
+
+[project.theme]
+language = "es"
+features = [
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.instant",
+    "navigation.indexes",
+    "search.suggest",
+    "search.highlight",
+    "content.code.copy",
+    "content.tabs.link",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "deep orange"
+accent = "amber"
+toggle.icon = "lucide/sun"
+toggle.name = "Cambiar a modo oscuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "deep orange"
+accent = "amber"
+toggle.icon = "lucide/moon"
+toggle.name = "Cambiar a modo claro"
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.tables]
+[project.markdown_extensions.toc]
+permalink = true
