@@ -68,7 +68,7 @@ Para superar el módulo profesional, el alumnado deberá demostrar el dominio pr
     - A partir de **UD5** y **UD7–UD9**, los proyectos y entregas deben superar **`cargo test`** y **`cargo clippy -- -D warnings`**.
 
 !!! note "Ampliación (niveles Notable y Excelente)"
-    Contenidos como optimización avanzada sin `.clone()` con *lifetimes* explícitos, Docker *multi-stage* `--offline`, columnas `BLOB`, *workflows* duraderos multi-paso (`#[workflow]`), diseño profundo de los 20 patrones de *System Design*, funciones de ventana SQL avanzadas (`RANK() OVER`), *mocks* complejos de colas/HTTP externos y documentación OpenAPI 3.1 completa forman parte de los niveles **Notable (7–8)** y **Excelente (9–10)** de las rúbricas.
+    Contenidos como optimización avanzada sin `.clone()` con *lifetimes* explícitos, Docker *multi-stage* `--offline`, *workflows* duraderos multi-paso (`#[workflow]`), diseño profundo de los 20 patrones de *System Design*, funciones de ventana SQL avanzadas (`RANK() OVER`), *mocks* complejos de colas/HTTP externos y documentación OpenAPI 3.1 completa forman parte de los niveles **Notable (7–8)** y **Excelente (9–10)** de las rúbricas.
 
 ## Bibliografía recomendada
 
