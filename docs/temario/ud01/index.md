@@ -187,11 +187,12 @@ rustup component add rustfmt clippy rust-analyzer
 
 ---
 
-## 9. IDE: RustRover frente a VS Code (`rust-analyzer` + CodeLLDB)
+## 9. IDE: RustRover (IDE de aula) frente a VS Code (`rust-analyzer` + CodeLLDB)
 
-Ambos entornos ofrecen soporte de primera clase para Rust. Elige el que mejor se adapte a tu equipo y preferencias:
+!!! info "IDE principal del módulo: JetBrains RustRover"
+    En clase utilizaremos **JetBrains RustRover** (gratuito para alumnado con licencia educativa o uso no comercial) para conocer un IDE profesional alternativo a VS Code con depurador LLDB, gestor de Cargo, SQL y refactorizaciones de macros integrados de serie. **VS Code** (`rust-analyzer` + `CodeLLDB`) permanece como alternativa ligera y de código abierto.
 
-| Criterio | **RustRover** (JetBrains) | **VS Code** (`rust-analyzer` + CodeLLDB) |
+| Criterio | **RustRover** (JetBrains · IDE de aula) | **VS Code** (`rust-analyzer` + CodeLLDB · alternativa) |
 | :--- | :--- | :--- |
 | **Licencia** | Gratis para uso no comercial y estudiantil (licencia JetBrains educativa). | 100 % código abierto y gratuito. |
 | **Configuración inicial** | Todo integrado (depurador, tests, Cargo, Docker, refactorizaciones). | Requiere instalar 3 extensiones: `rust-lang.rust-analyzer`, `vadimcn.vscode-lldb` y `tamasfe.even-better-toml`. |

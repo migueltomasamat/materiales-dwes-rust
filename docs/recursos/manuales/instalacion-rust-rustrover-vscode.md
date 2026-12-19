@@ -20,9 +20,12 @@ rustup component add clippy rustfmt
     - **macOS:** `xcode-select --install && brew install cmake`
     - **Windows nativo:** Visual Studio Build Tools (C++) + CMake (en aula se recomienda **WSL2** o **Docker**).
 
-## 2. Comparativa de IDEs: RustRover vs VS Code
+## 2. IDE principal de aula: JetBrains RustRover (y alternativa VS Code)
 
-| Criterio | JetBrains RustRover | Visual Studio Code |
+!!! info "Elección de IDE en el aula"
+    En clase utilizaremos **JetBrains RustRover** (gratuito con licencia educativa o uso no comercial) para trabajar con un IDE especializado distinto a VS Code. **VS Code** (`rust-analyzer` + `CodeLLDB`) sigue siendo una alternativa válida y ligera para equipos con menos memoria RAM.
+
+| Criterio | JetBrains RustRover *(IDE principal de aula)* | Visual Studio Code *(alternativa ligera)* |
 | :--- | :--- | :--- |
 | **Licencia para alumnado** | Gratuita con correo educativo (JetBrains Education) / uso no comercial | 100 % gratuito y abierto |
 | **Análisis de código** | Motor propio de JetBrains con refactorizaciones y macros muy integradas | Extensión oficial **`rust-analyzer`** |
