@@ -22,8 +22,6 @@ hide:
     - **Migraciones *forward-only* y sin *lazy loading*:** añade `api_token` con migración hacia delante y precarga relaciones con `.with(...)` antes de devolver `Json<Vec<Inmueble>>`.
     - **Entorno de compilación:** `aws-lc-sys` requiere **`cmake` y compilador C**.
 
-    Revisa el listado completo en **[Dudas de implementación en Rust](../../dudas-rust.md)**.
-
 ---
 
 ## 1. Servicios web: características y ventajas (`CE7a`, `CE7b`)

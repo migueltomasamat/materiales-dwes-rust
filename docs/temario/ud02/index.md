@@ -10,10 +10,10 @@ hide:
 - **Proyecto base:** `proyectos-rust/netflix-rust/` (Rust `1.100.1`, Edition `2024`, sin framework web)
 - **Práctica relacionada:** [Boletín de ejercicios UD2](../../ejercicios/ud02.md)
 
-!!! warning "Regla pedagógica explícita para UD2 y UD3"
-    Tal como se detalla en [Dudas de implementación en Rust](../../dudas-rust.md#2-curva-de-ownership-borrowing-y-lifetimes-ud2ud4), en **UD2 y UD3**:
+!!! tip "Regla práctica para UD2, UD3 y UD4"
+    Para avanzar sin bloqueos innecesarios mientras asimilas el *borrow checker*:
 
-    - **`.clone()` está permitido sin penalización** cuando necesites duplicar un `String` o un `Vec` para resolver un error del *borrow checker* y seguir avanzando con la lógica web.
+    - **`.clone()` está permitido sin penalización** en UD2–UD4 cuando necesites duplicar un `String` o un `Vec` para resolver un error de propiedad y seguir avanzando con la lógica web.
     - **No escribimos *lifetimes* explícitos (`'a`)**: aprovechamos la elisión automática del compilador y tipos propietarios (`String`) en las estructuras.
     - El objetivo prioritario es **entender el modelo mental** (*stack* vs. *heap*, *move*, `&T`, `&mut T`, `Option`/`Result`) y levantar respuestas HTTP reales desde Rust.
 

@@ -23,8 +23,6 @@ hide:
     - **Autorización y API:** permisos con **`#[policy]`** (verificados en compilación al pasar la función) y autenticación API mediante **`RequestGuard`** en lugar de Sanctum.
     - **Dependencias del sistema:** compilar `aws-lc-sys` requiere **`cmake` y compilador C**; el frontend Inertia necesita Node.js (`>=22.18.0` / `24.11.0+` / `>=26`).
 
-    Consulta el estado detallado en **[Dudas de implementación en Rust](../../dudas-rust.md)**.
-
 ---
 
 ## 1. Ejecución servidor vs cliente y arquitectura full-stack (`CE8a`, `CE8b`)

@@ -11,10 +11,7 @@ El Módulo Profesional de **Desarrollo de Aplicaciones Web en Entorno Servidor**
 
 Los contenidos de este módulo profesional serán fundamentales en el módulo de **Proyecto** que se desarrollará en el tercer trimestre del segundo curso del ciclo formativo, además de formar parte importante del desarrollo de la **Formación en Centros de Trabajo (FCT)**.
 
-Los contenidos abarcan todo el proceso de desarrollo del *backend* de un sitio web en **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)**: comenzando por el ecosistema Rust y un servidor HTTP propio sin framework (`netflix-rust`, UD2–UD5), la aplicación del modelado del dominio mediante *structs*, *enums* y *traits*, la introducción a la asincronía con Tokio, el desarrollo full-stack y APIs REST sobre Laravel for Rust (`inmobiliaria-laravel-rust`, UD6–UD9), y el diseño de sistemas distribuidos y Business Intelligence.
-
-!!! note "Edición piloto en Rust (`v0.1.0-alpha.2` · primera impartición prevista: enero 2028)"
-    Para consultar las 7 decisiones pedagógicas cerradas en la migración desde PHP 8.6 + Laravel 13, revisa [Decisiones y dudas de implementación en Rust](../dudas-rust.md).
+Los contenidos abarcan todo el proceso de desarrollo del *backend* de un sitio web en **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)**: comenzando por el ecosistema Rust y un servidor HTTP propio sin framework (`netflix-rust`, UD2–UD5), la aplicación del modelado del dominio mediante *structs*, *enums* y *traits*, la persistencia con `rusqlite`, la introducción a la asincronía con Tokio, el desarrollo full-stack y APIs REST sobre Laravel for Rust (`inmobiliaria-laravel-rust`, UD6–UD9), y el diseño de sistemas distribuidos y Business Intelligence.
 
 ## Características del módulo profesional
 

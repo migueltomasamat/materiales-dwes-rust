@@ -8,8 +8,8 @@ hide:
 
 **2.º Curso · Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW)** · **Versión [`v0.1.0-alpha.2`](versiones.md)**
 
-!!! warning "Edición piloto en Rust 1.100 + Laravel for Rust v0.4 (beta · horizonte enero 2028)"
-    Esta es la versión piloto (**`v0.1.0-alpha.2`**) de los apuntes de DWES migrados a **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)**, con las **7 decisiones pedagógicas ya validadas con el docente** (horizonte de primera impartición: **enero de 2028**). Para la edición estable en PHP 8.6 + Laravel 13, consulta [`materiales-dwes` v1.0.0](https://migueltomasamat.github.io/materiales-dwes/). Consulta el registro de decisiones en **[Decisiones y dudas (Beta)](dudas-rust.md)**.
+!!! info "Stack tecnológico del curso"
+    Estos apuntes desarrollan el módulo **DWES (2.º DAW)** sobre **Rust 1.100 (Edition 2024)** (sin framework en UD2–UD5) y **Laravel for Rust v0.4 (beta)** (en UD6–UD9). Para la edición anterior en PHP 8.6 + Laravel 13, puedes consultar [`materiales-dwes` v1.0.0](https://migueltomasamat.github.io/materiales-dwes/).
 
 ## Anuncios
 
@@ -46,13 +46,13 @@ hide:
 
     [:octicons-arrow-right-24: Ir a los boletines](ejercicios/index.md)
 
--   **Recursos y Dudas (Beta)**
+-   **Recursos y Manuales**
 
     ---
 
-    Repositorios Rust, bibliografía, manuales de Cargo/Clippy/Tokio/Laravel Rust y el documento de **revisión pedagógica** de la migración a Rust.
+    Repositorios Rust de clase, bibliografía recomendada, manuales prácticos de Cargo, Clippy, Tokio, Docker y Laravel for Rust, vídeos y enlaces útiles.
 
-    [:octicons-arrow-right-24: Centro de recursos](recursos/index.md) · [:octicons-arrow-right-24: Dudas beta](dudas-rust.md)
+    [:octicons-arrow-right-24: Centro de recursos](recursos/index.md)
 
 </div>
 

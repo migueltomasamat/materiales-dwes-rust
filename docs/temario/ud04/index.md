@@ -9,7 +9,6 @@ hide:
 - **Temas clave:** `struct-impl` · `enum` · `trait` · `dyn-trait` · `generics` · `thiserror` · `mod-use` · `mvc` · `config-env`
 - **Proyecto base:** `proyectos-rust/netflix-rust/`
 - **Práctica relacionada:** [Boletín de ejercicios UD4](../../ejercicios/ud04.md)
-- **Nota de diseño pedagógico:** consulta [POO sin herencia de clases (UD4 / RA5)](../../dudas-rust.md#1-poo-sin-herencia-de-clases-ud4-ra5) para entender por qué Rust no tiene `extends` ni jerarquías de clases clásicas.
 
 !!! info "Nota sobre el orden RA5 antes de RA4 y política pedagógica"
     Igual que en la edición PHP del módulo, **UD4 imparte RA5** (arquitectura MVC con plantillas **MiniJinja** en `templates/`, modelado del dominio y separación de responsabilidades) y **UD5 imparte RA4** (cookies, sesiones concurrentes, autenticación Argon2id, pruebas y trazabilidad). En UD4 **`.clone()` sigue permitido sin penalización** y `cargo clippy` es todavía informativo.
@@ -258,10 +257,4 @@ En local escucha en `127.0.0.1:8080`; en Docker o producción basta pasar `BIND_
 
 ---
 
-## 7. Revisión pedagógica: ¿por qué no emular herencia?
-
-En Rust, intentar imitar `class Pelicula extends Contenido` con trucos de *Deref* o `struct` base anidados produce código frágil y difícil de leer. Si quieres consultar los argumentos didácticos y las alternativas evaluadas para 2.º DAW (incluido el debate entre `enum ItemCatalogo` y `Box<dyn ContenidoAudiovisual>`), lee la sección dedicada en [Dudas de implementación en Rust · POO sin herencia](../../dudas-rust.md#1-poo-sin-herencia-de-clases-ud4-ra5).
-
----
-
-[:lucide-arrow-left: Anterior: UD3 · Colecciones y formularios](../ud03/index.md) · [Ir al Boletín UD4](../../ejercicios/ud04.md) · [Siguiente: UD5 · Estado, autenticación y Tokio](../ud05/index.md)
+[:lucide-arrow-left: Anterior: UD3 · Colecciones y formularios](../ud03/index.md) · [Ir al Boletín UD4](../../ejercicios/ud04.md) · [Siguiente: UD5 · Estado, autenticación y pruebas](../ud05/index.md)

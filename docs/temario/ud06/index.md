@@ -79,8 +79,6 @@ Al pasar de `netflix-rust` (síncrono) a **`inmobiliaria-laravel-rust`** (**Lara
     - **API *stateless*:** en lugar de Sanctum, la API emplea `RequestGuard` con `Authenticate::via::<...>()` (se trata en UD8).
     - **Compilación nativa:** `aws-lc-sys` (TLS/criptografía) requiere tener instalados **`cmake` y un compilador C** en el equipo o contenedor Docker.
 
-    Consulta todas las decisiones pedagógicas y riesgos de la beta en **[Dudas de implementación en Rust](../../dudas-rust.md)**.
-
 ---
 
 ## 1. Tecnologías de acceso a almacenes de datos (`CE6a`)

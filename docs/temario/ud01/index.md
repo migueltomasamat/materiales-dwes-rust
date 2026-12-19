@@ -8,7 +8,6 @@ hide:
 - **Resultado de aprendizaje asociado:** [RA1. Selecciona las arquitecturas y tecnologías de programación web en entorno servidor](../../guia/resultados-aprendizaje/ra1.md) *(2 % del módulo)*
 - **Temas clave:** `arquitecturas` · `ssr-spa` · `3-capas` · `mvc` · `servidores-web` · `rustup` · `cargo-workspace` · `docker` · `rust-analyzer`
 - **Práctica relacionada:** [Boletín de ejercicios UD1](../../ejercicios/ud01.md)
-- **Decisiones pedagógicas:** [Dudas de implementación en Rust](../../dudas-rust.md)
 
 !!! tip "Fundamentos independientes del lenguaje + *stack* Rust del curso"
     Los primeros bloques de esta unidad (**Cliente/Servidor**, **Páginas dinámicas**, **SSR vs. SPA**, **Arquitectura de 3 capas**, **MVC**, **Servidores web y de aplicaciones** y **Docker**) aplican por igual a PHP, Java, Python, Node.js, Go o Rust. En la segunda mitad aterrizamos el entorno profesional del curso: **Rust 1.100.1 (Edition 2024)**, **Cargo**, **Cargo Workspace**, **RustRover vs. VS Code (`rust-analyzer` + CodeLLDB)** y la imagen Docker **`rust:1.100-bookworm`**.

@@ -23,8 +23,6 @@ hide:
     - **Workflows duraderos:** `#[workflow]` exige que **toda E/S** y lógica no determinista viva dentro de `run.step(...)`.
     - **Compilación nativa:** la imagen Docker/CI necesita **`cmake` y compilador C** para `aws-lc-sys` (y Node.js para compilar Inertia/React).
 
-    Consulta el documento completo en **[Dudas de implementación en Rust](../../dudas-rust.md)**.
-
 ---
 
 ## 1. Reutilización, SOLID, Arquitectura Hexagonal y DDD (`CE9a`)

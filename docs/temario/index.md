@@ -31,7 +31,7 @@ El temario del módulo **Desarrollo Web en Entorno Servidor (2.º DAW)** está e
 
 ## Progresión pedagógica del bloque Rust puro (UD1–UD5)
 
-Para que la curva de aprendizaje de Rust no frene la adquisición de competencias web, el curso aplica una **escalera en 3 peldaños** detallada en [Dudas de implementación en Rust](../dudas-rust.md):
+Para que la curva de aprendizaje de Rust no frene la adquisición de competencias web, el curso aplica una **escalera en 3 peldaños**:
 
 1. **UD2–UD4 (*Sin pelea con el borrow checker*):** priorizamos `String`, `Vec`, iteradores y `Option`/`Result`. **`.clone()` está permitido sin penalización en UD2–UD4**, **no se escriben *lifetimes* explícitos (`'a`)** y `cargo clippy` es informativo. Desde UD3 incorporamos **MiniJinja** y queda prohibido usar `.unwrap()` en rutas HTTP.
 2. **UD4 (*Diseño modular e idiomático*):** introducimos `struct` + `impl`, `enum ItemCatalogo`, `trait ContenidoAudiovisual`, `trait RepositorioCatalogo`, errores tipados con `thiserror` y separación MVC con `templates/`.
@@ -50,4 +50,4 @@ UD5 (RA4 · 15 %)  ──► Cookies, Arc<RwLock>, Argon2id, roles, cargo test, 
 UD6 (RA6 · 10 %)  ──► rusqlite (1–2 sesiones) + puente async/await (JS → Tokio) + Laravel Rust BD
 ```
 
-[:lucide-arrow-left: Volver al inicio](../index.md) · [Ver boletines de ejercicios](../ejercicios/index.md) · [Dudas de implementación (Beta)](../dudas-rust.md)
+[:lucide-arrow-left: Volver al inicio](../index.md) · [Ver boletines de ejercicios](../ejercicios/index.md)
