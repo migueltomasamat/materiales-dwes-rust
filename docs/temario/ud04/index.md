@@ -11,8 +11,8 @@ hide:
 - **Práctica relacionada:** [Boletín de ejercicios UD4](../../ejercicios/ud04.md)
 - **Nota de diseño pedagógico:** consulta [POO sin herencia de clases (UD4 / RA5)](../../dudas-rust.md#1-poo-sin-herencia-de-clases-ud4-ra5) para entender por qué Rust no tiene `extends` ni jerarquías de clases clásicas.
 
-!!! info "Nota sobre el orden RA5 antes de RA4"
-    Igual que en la edición PHP del módulo, **UD4 imparte RA5** (arquitectura MVC, modelado del dominio y separación de responsabilidades) y **UD5 imparte RA4** (cookies, sesiones concurrentes, autenticación Argon2id, pruebas y puente Tokio).
+!!! info "Nota sobre el orden RA5 antes de RA4 y política pedagógica"
+    Igual que en la edición PHP del módulo, **UD4 imparte RA5** (arquitectura MVC con plantillas **MiniJinja** en `templates/`, modelado del dominio y separación de responsabilidades) y **UD5 imparte RA4** (cookies, sesiones concurrentes, autenticación Argon2id, pruebas y trazabilidad). En UD4 **`.clone()` sigue permitido sin penalización** y `cargo clippy` es todavía informativo.
 
 ---
 

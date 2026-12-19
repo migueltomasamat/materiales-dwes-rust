@@ -13,8 +13,8 @@ Los contenidos de este módulo profesional serán fundamentales en el módulo de
 
 Los contenidos abarcan todo el proceso de desarrollo del *backend* de un sitio web en **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)**: comenzando por el ecosistema Rust y un servidor HTTP propio sin framework (`netflix-rust`, UD2–UD5), la aplicación del modelado del dominio mediante *structs*, *enums* y *traits*, la introducción a la asincronía con Tokio, el desarrollo full-stack y APIs REST sobre Laravel for Rust (`inmobiliaria-laravel-rust`, UD6–UD9), y el diseño de sistemas distribuidos y Business Intelligence.
 
-!!! note "Edición experimental en Rust (`v0.1.0-alpha.1`)"
-    Para revisar las decisiones pedagógicas adoptadas en la migración desde PHP 8.6 + Laravel 13, consulta [Dudas de implementación en Rust](../dudas-rust.md).
+!!! note "Edición piloto en Rust (`v0.1.0-alpha.2` · primera impartición prevista: enero 2028)"
+    Para consultar las 7 decisiones pedagógicas cerradas en la migración desde PHP 8.6 + Laravel 13, revisa [Decisiones y dudas de implementación en Rust](../dudas-rust.md).
 
 ## Características del módulo profesional
 
@@ -40,10 +40,10 @@ Adicionalmente, se emplearán pruebas objetivas y ejercicios autoconclusivos que
 | :---: | :--- | :---: | :---: | :---: |
 | **UD1** | [Arquitecturas web y ecosistema Rust](../temario/ud01/index.md) | [RA1](resultados-aprendizaje/ra1.md) | 2 % | [Boletín UD1](../ejercicios/ud01.md) |
 | **UD2** | [Fundamentos de Rust, Ownership y servidor HTTP](../temario/ud02/index.md) | [RA2](resultados-aprendizaje/ra2.md) | 10 % | [Boletín UD2](../ejercicios/ud02.md) |
-| **UD3** | [Colecciones, iteradores, formularios y `serde`](../temario/ud03/index.md) | [RA3](resultados-aprendizaje/ra3.md) | 20 % | [Boletín UD3](../ejercicios/ud03.md) |
+| **UD3** | [Colecciones, iteradores, formularios y MiniJinja](../temario/ud03/index.md) | [RA3](resultados-aprendizaje/ra3.md) | 20 % | [Boletín UD3](../ejercicios/ud03.md) |
 | **UD4** | [Modelado del dominio, Traits, Enums y MVC](../temario/ud04/index.md) | [RA5](resultados-aprendizaje/ra5.md) | 10 % | [Boletín UD4](../ejercicios/ud04.md) |
-| **UD5** | [Estado, sesiones, Argon2id, tests y Tokio (`async`)](../temario/ud05/index.md) | [RA4](resultados-aprendizaje/ra4.md) | 15 % | [Boletín UD5](../ejercicios/ud05.md) |
-| **UD6** | [Acceso a almacenes de datos con Laravel Rust](../temario/ud06/index.md) | [RA6](resultados-aprendizaje/ra6.md) | 10 % | [Boletín UD6](../ejercicios/ud06.md) |
+| **UD5** | [Estado, sesiones, Argon2id, pruebas y trazabilidad](../temario/ud05/index.md) | [RA4](resultados-aprendizaje/ra4.md) | 15 % | [Boletín UD5](../ejercicios/ud05.md) |
+| **UD6** | [Acceso a datos: `rusqlite`, `async/await` y Laravel Rust](../temario/ud06/index.md) | [RA6](resultados-aprendizaje/ra6.md) | 10 % | [Boletín UD6](../ejercicios/ud06.md) |
 | **UD7** | [Desarrollo full-stack con Laravel Rust](../temario/ud07/index.md) | [RA8](resultados-aprendizaje/ra8.md) | 8 % | [Boletín UD7](../ejercicios/ud07.md) |
 | **UD8** | [Servicios web y APIs REST en Laravel Rust](../temario/ud08/index.md) | [RA7](resultados-aprendizaje/ra7.md) | 15 % | [Boletín UD8](../ejercicios/ud08.md) |
 | **UD9** | [Arquitectura empresarial, System Design y BI](../temario/ud09/index.md) | [RA9](resultados-aprendizaje/ra9.md) | 10 % | [Boletín UD9](../ejercicios/ud09.md) |

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if flash %}
+    <p style="color:green"><strong>{{ flash }}</strong></p>
+  {% endif %}
+  <ul>
+    {% for resumen in resumenes %}
+      <li>{{ resumen }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

@@ -3,15 +3,71 @@ hide:
   - navigation
 ---
 
-# UD6. Acceso a datos con Laravel for Rust
+# UD6. Acceso a datos: `rusqlite` y Laravel for Rust
 
 - **Resultado de aprendizaje asociado:** [RA6. Desarrolla aplicaciones web de acceso a almacenes de datos, aplicando medidas para mantener la seguridad y la integridad de la información](../../guia/resultados-aprendizaje/ra6.md) *(10 % del módulo)*
-- **Temas clave:** `sqlite` · `postgresql` · `migraciones-forward-only` · `#[model]` · `db::query!` · `eager-loading` · `transacciones-acid` · `nosql`
-- **Proyecto de referencia en clase:** `proyectos-rust/inmobiliaria-laravel-rust` (`DAWmobiliaria Rust`)
+- **Temas clave:** `rusqlite` · `sentencias-preparadas` · `async-await` · `sqlite` · `postgresql` · `migraciones-forward-only` · `#[model]` · `db::query!` · `eager-loading` · `transacciones-acid` · `json-nosql`
+- **Proyectos de referencia en clase:** `proyectos-rust/netflix-rust/` *(1–2 sesiones iniciales con `rusqlite`)* → `proyectos-rust/inmobiliaria-laravel-rust/` (`DAWmobiliaria Rust`)
 - **Práctica relacionada:** [Boletín de ejercicios UD6](../../ejercicios/ud06.md)
 
-!!! tip "Continuidad desde UD5 y puente hacia Tokio"
-    En UD2–UD5 construiste `netflix-rust` sin framework web. A partir de esta unidad entras en **`inmobiliaria-laravel-rust`** usando **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)** sobre el *runtime* asíncrono **Tokio**. Cada operación de base de datos es una función `async fn` que se consume con `.await`.
+!!! tip "Itinerario en 3 fases de UD6"
+    1. **1–2 sesiones de SQL directo sin ORM (`rusqlite` en `netflix-rust`):** sustituimos `AlmacenMemoria` por `RepositorioSqlite` usando el mismo `trait RepositorioCatalogo` de UD4, practicando sentencias preparadas (`?1`), defensa real frente a SQL Injection y columnas `BLOB`.
+    2. **1 sesión puente de `async/await` y Tokio:** comparamos `async/await` de JavaScript (DWEC) con `.await?` en Rust antes de abrir Laravel for Rust.
+    3. **Resto de UD6 en `inmobiliaria-laravel-rust` (Laravel for Rust v0.4):** migraciones *forward-only*, modelos tipados `#[model]`, carga `.with(...)` sin N+1, `db::query!`, transacciones ACID y columnas JSON (`db::Json`) frente a NoSQL.
+
+---
+
+## 0. Arranque práctico: `rusqlite` en `netflix-rust` y puente `async/await`
+
+### 0.1 Persistencia SQLite de bajo nivel con `rusqlite` (`CE6a`, `CE6b`, `CE6c`, `CE6f`)
+
+Antes de usar un ORM, conviene ver qué ocurre en la capa más cercana a SQL. Gracias a que en **UD4** desacoplamos el catálogo detrás del contrato **`trait RepositorioCatalogo`**, podemos añadir **`rusqlite` (SQLite embebido y síncrono, cero Docker)** en `proyectos-rust/netflix-rust/src/storage/sqlite.rs` sin cambiar una sola línea de `domain/`:
+
+```rust title="proyectos-rust/netflix-rust/src/storage/sqlite.rs (sentencias preparadas y BLOB)"
+pub struct RepositorioSqlite {
+    conn: Mutex<Connection>,
+}
+
+// 1. Sentencia preparada con parámetros ?1 y ?2 (inmune a SQL Injection "' OR '1'='1")
+let mut stmt = conn.prepare(
+    "SELECT id, titulo, director, genero, clasificacion, anio, duracion_min, sinopsis
+     FROM peliculas
+     WHERE (?1 IS NULL OR genero = ?1)
+       AND (?2 IS NULL OR LOWER(titulo) LIKE ?2)
+     ORDER BY id ASC",
+)?;
+let filas = stmt.query_map(params![gen_param, q_param], |row| { /* ... */ })?;
+
+// 2. Inserción parametrizada + columna BLOB para carátulas
+conn.execute(
+    "UPDATE peliculas SET caratula = ?1 WHERE id = ?2",
+    params![bytes, id as i64],
+)?;
+```
+
+- **Nunca concatenes texto del usuario en SQL (`format!("... WHERE titulo = '{q}'")`):** un valor como `' OR '1'='1` altera la consulta y vuelca toda la tabla. Al pasar `params![gen_param, q_param]`, SQLite trata el texto siempre como **dato literal**, nunca como instrucción SQL (verificado en `tests/catalogo_tests.rs::repositorio_sqlite_sentencias_preparadas_y_blob`).
+- **Columna `BLOB` frente a ficheros en disco:** `guardar_caratula` demuestra cómo almacenar bytes binarios en una tabla, aunque en producción (`inmobiliaria-laravel-rust`) preferiremos guardar las imágenes en disco/almacenamiento y almacenar solo la ruta en la base de datos.
+
+### 0.2 Puente rápido (1 sesión): de `async/await` en JavaScript a Tokio en Rust
+
+Al pasar de `netflix-rust` (síncrono) a **`inmobiliaria-laravel-rust`** (**Laravel for Rust** sobre **Tokio + Axum**), verás `async fn` y `.await?` en casi todos los handlers, migraciones y consultas. Si ya conoces `async`/`await` y `Promise` en **JavaScript (DWEC)**, el salto es inmediato:
+
+| Concepto | JavaScript (DWEC) | Rust + Tokio (UD6–UD9) |
+| :--- | :--- | :--- |
+| Función asíncrona | `async function listar() { ... }` | `pub async fn index() -> laravel::Result<...>` |
+| Esperar resultado | `const res = await fetch('/api');` | `let filas = Inmueble::all().await?;` *(el `.await` va al final)* |
+| Cuándo empieza | `Promise` empieza en cuanto se llama (**eager**). | `Future` es **perezoso** (*lazy*): no hace nada hasta `.await` (el compilador avisa si lo olvidas). |
+| Hilos | 1 hilo (*event loop*). | Varios hilos *worker* compartidos por miles de tareas ligeras. |
+
+<iframe class="anatomy-embed" src="../../assets/ud06/async-tokio-eventloop.html" title="De async/await en JavaScript a Tokio en Rust" loading="lazy"></iframe>
+
+**Las 3 reglas prácticas para UD6–UD9 (sin entrar en `Pin`, `Waker` ni `Future::poll`):**
+
+1. **No bloquees el hilo de Tokio:** dentro de un `async fn`, nunca llames a `std::thread::sleep` ni cálculos CPU pesados directamente; usa `tokio::time::sleep` o `tokio::task::spawn_blocking`.
+2. **No cruces un `.await` con un candado de `std::sync` abierto:** libera el *guard* (`drop(guard)`) antes de hacer `.await`.
+3. **Recuerda `.await?`:** si llamas a `Inmueble::query().get()` sin `.await`, la consulta nunca llega a enviarse a la base de datos.
+
+---
 
 !!! warning "Laravel for Rust v0.4 (beta)"
     **Laravel for Rust v0.4** está en fase **beta** (en este proyecto se fija la serie `0.4` en `Cargo.toml` y `Cargo.lock`). Ten muy presentes sus diferencias reales frente a **Laravel PHP 13**:

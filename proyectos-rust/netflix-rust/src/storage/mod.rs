@@ -1,3 +1,6 @@
+pub mod sqlite;
+pub use sqlite::RepositorioSqlite;
+
 use crate::auth::{generar_token_sesion, hash_password, verificar_password};
 use crate::domain::{
     Clasificacion, ErrorCatalogo, Genero, ItemCatalogo, Pelicula, Rol, Serie, Usuario,

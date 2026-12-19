@@ -8,7 +8,9 @@ description = "Proyecto de clase DWES (UD2-UD5) en Rust sin framework web: catá
 [dependencies]
 argon2 = "0.5"
 chrono = { version = "0.4", features = ["serde"] }
+minijinja = { version = "2", features = ["builtins"] }
 rand = "0.8"
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

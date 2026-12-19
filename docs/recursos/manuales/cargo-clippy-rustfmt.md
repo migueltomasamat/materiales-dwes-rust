@@ -25,3 +25,8 @@ export CARGO_TARGET_DIR="$HOME/.cache/cargo-target-dwes"
 ```
 
 3. **Modo sin conexión en pruebas prácticas:** si los *crates* ya están descargados en la imagen del aula, ejecuta `cargo test --offline`.
+
+## 3. Política progresiva de `cargo clippy` y `.clone()` en el módulo
+
+- **UD2–UD4:** `cargo fmt` y compilación limpia son obligatorios; `.clone()` está permitido sin penalización y `cargo clippy` se usa como ayuda didáctica (no penaliza).
+- **UD5 y UD7–UD9:** se exige `cargo clippy --all-targets -- -D warnings` limpio además de `cargo test` y `cargo fmt --check`.

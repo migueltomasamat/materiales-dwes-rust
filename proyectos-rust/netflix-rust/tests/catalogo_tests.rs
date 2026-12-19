@@ -1,7 +1,7 @@
 use netflix_rust::auth::{escapar_html, hash_password, verificar_password};
 use netflix_rust::domain::{Clasificacion, ErrorCatalogo, Genero};
 use netflix_rust::http::{manejar_peticion, HttpRequest};
-use netflix_rust::storage::{AlmacenMemoria, RepositorioCatalogo};
+use netflix_rust::storage::{AlmacenMemoria, RepositorioCatalogo, RepositorioSqlite};
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -90,4 +90,65 @@ fn escapa_html_para_evitar_xss() {
         escapar_html(entrada),
         "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;"
     );
+}
+
+#[test]
+fn renderiza_catalogo_con_minijinja_y_auto_escape_xss() {
+    let almacen = Arc::new(AlmacenMemoria::con_datos_demo());
+    almacen
+        .agregar_pelicula(
+            "<script>alert(1)</script>",
+            "Director Demo",
+            Genero::Drama,
+            Clasificacion::TP,
+            2025,
+            95,
+            "Prueba de auto-escape en MiniJinja.",
+        )
+        .unwrap();
+
+    let req = HttpRequest {
+        method: "GET".into(),
+        path: "/".into(),
+        query: HashMap::new(),
+        headers: HashMap::new(),
+        cookies: HashMap::new(),
+        body: String::new(),
+    };
+    let res = manejar_peticion(&req, &almacen);
+    assert_eq!(res.status, 200);
+    assert!(res.body.contains("<!doctype html>"));
+    assert!(!res.body.contains("<script>alert(1)</script>"));
+    assert!(res.body.contains("&lt;script&gt;alert(1)&lt;"));
+}
+
+#[test]
+fn repositorio_sqlite_sentencias_preparadas_y_blob() {
+    let repo = RepositorioSqlite::en_memoria().unwrap();
+    let peli = repo
+        .agregar_pelicula(
+            "Arrival",
+            "Denis Villeneuve",
+            Genero::SciFi,
+            Clasificacion::Mas12,
+            2016,
+            116,
+            "Lingüista contacta con naves extraterrestres.",
+        )
+        .unwrap();
+
+    assert_eq!(repo.listar(Some(Genero::SciFi), None).len(), 1);
+    assert_eq!(
+        repo.buscar_por_id(peli.id).unwrap().como_contenido().titulo(),
+        "Arrival"
+    );
+
+    // Intento de SQL Injection neutralizado gracias a parámetros preparados (?1 / ?2)
+    let intento_sqli = repo.listar(None, Some("' OR '1'='1"));
+    assert!(intento_sqli.is_empty());
+
+    // Almacenamiento y recuperación de carátula BLOB
+    let bytes_png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A];
+    repo.guardar_caratula(peli.id, &bytes_png).unwrap();
+    assert_eq!(repo.leer_caratula(peli.id).unwrap(), Some(bytes_png));
 }

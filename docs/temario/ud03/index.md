@@ -6,7 +6,7 @@ hide:
 # UD3. Colecciones, iteradores, formularios y `serde`
 
 - **Resultado de aprendizaje asociado:** [RA3. Escribe bloques de sentencias embebidos en lenguajes de marcas, seleccionando y utilizando las estructuras de programación](../../guia/resultados-aprendizaje/ra3.md) *(20 % del módulo — mayor peso del bloque sin framework)*
-- **Temas clave:** `vec` · `hashmap` · `slices` · `iteradores` · `closures` · `string-vs-str` · `chrono` · `formularios-get-post` · `serde` · `xss` · `no-unwrap` · `cargo-doc`
+- **Temas clave:** `vec` · `hashmap` · `slices` · `iteradores` · `closures` · `string-vs-str` · `chrono` · `formularios-get-post` · `minijinja` · `serde` · `xss` · `no-unwrap` · `cargo-doc`
 - **Proyecto base:** `proyectos-rust/netflix-rust/`
 - **Práctica relacionada:** [Boletín de ejercicios UD3](../../ejercicios/ud03.md)
 
@@ -234,11 +234,79 @@ Resultado JSON generado para una película y una serie:
 
 ---
 
-## 8. Saneamiento XSS obligatorio (`escapar_html`)
+## 8. Plantillas HTML con MiniJinja (`templates/*.html`) y saneamiento XSS
 
-**Nunca** interpoles texto procedente del usuario (ni siquiera mensajes de error que contengan el valor recibido) directamente en una cadena HTML sin escapar. De lo contrario, un título como `<script>alert('xss')</script>` ejecutaría JavaScript arbitrario en el navegador de cualquier visitante (*Cross-Site Scripting*, XSS).
+En **UD2** construimos respuestas HTML sencillas directamente en Rust (aprendiendo a escapar caracteres con `escapar_html`). A partir de **UD3**, para evitar mezclar HTML largo dentro de `format!(...)` y prevenir fallos **XSS** (*Cross-Site Scripting*) por despiste, **`netflix-rust`** incorpora **`minijinja = "2"`** (una única librería ligera, sin introducir ningún framework web).
 
-En `src/auth/mod.rs` implementamos el equivalente exacto a `htmlspecialchars(..., ENT_QUOTES)` de PHP:
+### 8.1 Herencia de plantillas y auto-escape XSS automático
+
+Los archivos HTML viven separados en `proyectos-rust/netflix-rust/templates/` (`base.html`, `catalogo.html`, `login.html`, `mensaje.html`):
+
+```html title="templates/base.html"
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>{{ titulo }}</title>
+</head>
+<body>
+  <header>
+    <a href="/"><strong>Netflix Rust</strong></a> ·
+    {% if usuario %}
+      <span>{{ usuario.nombre }} ({{ usuario.rol }})</span>
+      <form style="display:inline" method="POST" action="/logout">
+        <button type="submit">Salir</button>
+      </form>
+    {% else %}
+      <a href="/login">Iniciar sesión</a>
+    {% endif %}
+  </header>
+  <main>
+    <h1>{{ titulo }}</h1>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
+```
+
+```html title="templates/catalogo.html"
+{% extends "base.html" %}
+{% block content %}
+  {% if flash %}
+    <p style="color:green"><strong>{{ flash }}</strong></p>
+  {% endif %}
+  <ul>
+    {% for resumen in resumenes %}
+      <li>{{ resumen }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}
+```
+
+En `src/http/mod.rs`, `motor_plantillas()` carga las plantillas una sola vez en `OnceLock<Environment<'static>>` mediante `include_str!` (compiladas dentro del binario) y **MiniJinja escapa automáticamente cualquier variable `{{ ... }}` en archivos `.html`**:
+
+```rust title="src/http/mod.rs (renderizado seguro con MiniJinja)"
+fn render_catalogo(items: &[ItemCatalogo], usuario: Option<&Usuario>, flash: Option<&str>) -> String {
+    let resumenes: Vec<String> = items
+        .iter()
+        .map(|item| item.como_contenido().resumen())
+        .collect();
+    motor_plantillas()
+        .get_template("catalogo.html")
+        .expect("catalogo.html")
+        .render(context! {
+            titulo => "Catálogo · Netflix Rust (sin framework)",
+            usuario => usuario_ctx(usuario),
+            flash => flash,
+            resumenes => resumenes,
+        })
+        .expect("render catalogo")
+}
+```
+
+### 8.2 Cómo funciona el escape XSS por debajo (`escapar_html`)
+
+Para entender qué hace MiniJinja internamente (y como apoyo cuando generamos texto sin motor de plantillas), `src/auth/mod.rs` mantiene `escapar_html`, equivalente a `htmlspecialchars(..., ENT_QUOTES)` en PHP:
 
 ```rust
 /// Escapa caracteres especiales HTML para prevenir XSS (equivalente a `htmlspecialchars()`).
@@ -258,7 +326,7 @@ pub fn escapar_html(texto: &str) -> String {
 }
 ```
 
-Observa en `src/http/mod.rs` que **todo** dato dinámico pasa por `escapar_html(...)`: el resumen de cada ítem, el mensaje *flash*, el nombre de usuario en la cabecera y el texto de error en respuestas `401` y `422`.
+El test `renderiza_catalogo_con_minijinja_y_auto_escape_xss` en `tests/catalogo_tests.rs` comprueba que un título `<script>alert(1)</script>` se convierte automáticamente en `&lt;script&gt;alert(1)&lt;...`. Además, **MiniJinja es el mismo motor de plantillas** que emplea Laravel for Rust internamente para vistas y correos en UD6–UD9.
 
 ---
 

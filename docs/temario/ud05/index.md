@@ -3,11 +3,11 @@ hide:
   - navigation
 ---
 
-# UD5. Estado, autenticación, tests y puente asíncrono (Tokio)
+# UD5. Estado, autenticación, pruebas y trazabilidad
 
 - **Resultado de aprendizaje asociado:** [RA4. Desarrolla aplicaciones web embebidas en lenguajes de marcas analizando e incorporando funcionalidades según especificaciones](../../guia/resultados-aprendizaje/ra4.md) *(15 % del módulo)*
-- **Temas clave:** `cookies` · `sesiones` · `arc-rwlock` · `argon2id` · `roles-403` · `cargo-test` · `clippy` · `tracing` · `async-await` · `tokio`
-- **Proyecto base:** `proyectos-rust/netflix-rust/` + puente conceptual hacia `inmobiliaria-laravel-rust` (UD6)
+- **Temas clave:** `cookies` · `sesiones` · `arc-rwlock` · `argon2id` · `roles-403` · `cargo-test` · `clippy` · `tracing`
+- **Proyecto base:** `proyectos-rust/netflix-rust/` (con plantillas MiniJinja)
 - **Práctica relacionada:** [Boletín de ejercicios UD5](../../ejercicios/ud05.md)
 
 ---
@@ -155,18 +155,21 @@ Flujo exacto de `POST /peliculas` en `src/http/mod.rs`:
 
 ### 5.1 Suite de integración en `tests/catalogo_tests.rs`
 
-`cargo test` ejecuta tanto los tests unitarios (`#[cfg(test)]` dentro de `src/`) como los de integración (`tests/catalogo_tests.rs`). Los 4 tests reales incluidos en `netflix-rust` verifican:
+`cargo test` ejecuta tanto los tests unitarios (`#[cfg(test)]` dentro de `src/`) como los de integración (`tests/catalogo_tests.rs`). Los tests incluidos en `netflix-rust` verifican:
 
 1. `filtra_catalogo_por_genero_y_busqueda`: filtrado por `Genero::SciFi` y búsqueda insensible a mayúsculas (`"dark"`), más cálculo polimórfico `26 * 55`.
 2. `valida_invariantes_al_crear_pelicula`: título vacío devuelve `ErrorCatalogo::Validacion(_)`; alta válida se recupera con `buscar_por_id`.
 3. `autenticacion_argon2id_y_sesion_con_roles`: hash/verificación Argon2id, `POST /peliculas` como `Admin` → **`303`**, y como `Suscriptor` → **`403`**.
-4. `escapa_html_para_evitar_xss`: `<script>alert('xss')</script>` queda completamente neutralizado.
+4. `escapa_html_para_evitar_xss` y `renderiza_catalogo_con_minijinja_y_auto_escape_xss`: `<script>alert(...)</script>` queda completamente neutralizado tanto en `escapar_html` como automáticamente en las plantillas MiniJinja (`templates/catalogo.html`).
+
+!!! info "Política progresiva de `cargo clippy`"
+    Mientras que en UD2–UD4 `cargo clippy` se utiliza de forma informativa, a partir de **UD5** pasa a exigirse limpio (`cargo clippy --all-targets -- -D warnings`) junto a `cargo fmt --check`.
 
 ```bash
-cargo test                         # ejecuta toda la suite
-cargo test autenticacion_argon2id  # ejecuta un único test
-cargo clippy --all-targets         # linter estático de Rust
-cargo fmt --check                  # comprueba formato estándar
+cargo test                                # ejecuta toda la suite
+cargo test autenticacion_argon2id         # ejecuta un único test
+cargo clippy --all-targets -- -D warnings # linter estático estricto desde UD5
+cargo fmt --check                         # comprueba formato estándar
 ```
 
 ### 5.2 Trazabilidad estructurada con `tracing`
@@ -187,58 +190,9 @@ warn!(email = %email, "login_fallido");
 !!! warning "Cero secretos en los registros"
     Observa que `warn!(email = %email, "login_fallido")` registra el evento y el correo, **nunca** la contraseña ni el token de sesión `DWES_SID`. Con `RUST_LOG=debug cargo run` puedes subir el nivel de detalle sin recompilar.
 
----
-
-## 6. Sección puente: Asincronía (`Future`, `async/await` y Tokio)
-
-En `netflix-rust` hemos usado **un hilo del SO por conexión** (`thread::spawn`). Ese modelo es sencillo y didáctico, pero en servidores con decenas de miles de conexiones simultáneas esperando E/S (base de datos, Redis, APIs HTTP), crear un hilo nativo por petición consume demasiada memoria y tiempo de cambio de contexto.
-
-En **UD6** empezaremos con **Laravel for Rust v0.4**, donde todos los controladores, consultas SQL, colas y tests se ejecutan sobre **Tokio** (el *runtime* asíncrono de referencia en Rust). Esta sección puente te da exactamente lo que necesitas para llegar cómodo a UD6 —sin necesidad de reescribir `netflix-rust`.
-
-<iframe class="anatomy-embed" src="../../assets/ud05/async-tokio-eventloop.html" title="Concurrencia con hilos vs async/await y Tokio" loading="lazy"></iframe>
-
-### 6.1 Hilos del SO frente a tareas cooperativas de Tokio
-
-| Aspecto | Hilos del SO (`std::thread`) | Tareas asíncronas (`tokio::spawn`) |
-| :--- | :--- | :--- |
-| **Planificación** | Expropiativa (*preemptive*), gestionada por el kernel. | **Cooperativa**, gestionada por el *executor* Tokio en unos pocos hilos. |
-| **Cuándo cede la CPU** | En cualquier instante (interrupción del SO). | **Solo** al llegar a un punto **`.await`** que aún no está listo. |
-| **Coste por petición** | ~MB de pila por hilo. | Pocos KB (máquina de estados generada por el compilador). |
-| **Ideal para** | CPU intensiva (p. ej. Argon2id) y aprendizaje en UD2–UD5. | E/S concurrente (PostgreSQL, HTTP saliente, WebSockets) en UD6–UD9. |
-
-### 6.2 `Future` es perezoso y `async fn` + `.await`
-
-Un **`Future`** en Rust representa una operación que terminará en el futuro. A diferencia de una `Promise` en JavaScript (que empieza a ejecutarse nada más crearse), **en Rust un `Future` no hace nada hasta que lo esperas con `.await`** (o lo lanzas con `tokio::spawn`):
-
-```rust
-// Ejemplo ilustrativo del puente asíncrono (sin necesidad de añadir Tokio a netflix-rust)
-async fn obtener_titulo_remoto(id: u64) -> String {
-    format!("Título remoto #{id}")
-}
-
-async fn atender_ejemplo() {
-    // 1. Aquí NO se ejecuta todavía: solo construye el Future
-    let futuro = obtener_titulo_remoto(1);
-
-    // 2. Ahora sí avanza hasta completarse, cediendo el hilo si espera E/S
-    let titulo = futuro.await;
-    println!("{titulo}");
-}
-```
-
-> Qué **NO** hace falta aprender en 2.º DAW: `Pin`, `Waker` ni implementar `Future::poll` a mano (consulta [Ubicación de la asincronía en Rust](../../dudas-rust.md#3-ubicacion-de-la-asincronia-asyncawait-future-tokio)).
-
-### 6.3 Las 3 reglas de oro de Rust asíncrono
-
-Grábate estas tres reglas antes de abrir UD6:
-
-1. **No bloquees el *runtime* Tokio:** dentro de un `async fn`, nunca llames a `std::thread::sleep`, E/S pesada síncrona (`std::fs`) ni cálculos largos de CPU (como **Argon2id**) directamente. Usa `tokio::time::sleep` o delega el trabajo bloqueante en **`tokio::task::spawn_blocking(move || ...)`**.
-2. **No cruces un `.await` sosteniendo un `std::sync::Mutex` / `RwLock`:** si sueltas el hilo en `.await` con un bloqueo síncrono retenido, puedes provocar un *deadlock* o bloquear otros *workers*. Extrae/clona el dato, llama a `drop(guard);` antes de `.await` (exactamente igual que hicimos en `AlmacenMemoria::autenticar`), o usa `tokio::sync::RwLock` cuando realmente necesites mantener el bloqueo a través de `.await`.
-3. **Los *futures* que pasan a `tokio::spawn` deben ser `Send`:** todo valor vivo al cruzar un `.await` debe poder enviarse entre hilos del *pool* de Tokio (por ejemplo, `Arc<T>` sí es `Send`, mientras que `Rc<T>` o un `std::sync::MutexGuard` no lo son).
-
-!!! success "Puente completado hacia UD6"
-    Con **Ownership básico**, **`enum`/`trait`/`Result`**, **`Arc<RwLock>`**, **`cargo test`**, **`tracing`** y estas **3 reglas de oro de `async/await`**, ya tienes toda la base necesaria para dar el salto a **UD6 · Acceso a datos con Laravel for Rust** (`inmobiliaria-laravel-rust`).
+!!! success "Cierre del bloque sin framework (`netflix-rust`)"
+    Con **Ownership básico**, **`enum`/`trait`/`Result`**, **plantillas MiniJinja**, **`Arc<RwLock>`**, **Argon2id**, **`cargo test`** y **`tracing`**, has completado toda la base de Rust en entorno servidor sin framework. En **UD6** arrancaremos guardando el catálogo de `netflix-rust` en SQLite con **`rusqlite`** (1–2 sesiones) y daremos el salto a **`async/await` + Laravel for Rust** (`inmobiliaria-laravel-rust`).
 
 ---
 
-[:lucide-arrow-left: Anterior: UD4 · Dominio, Traits, Enums y MVC](../ud04/index.md) · [Ir al Boletín UD5](../../ejercicios/ud05.md) · [Siguiente: UD6 · Acceso a datos con Laravel Rust](../ud06/index.md)
+[:lucide-arrow-left: Anterior: UD4 · Dominio, Traits, Enums y MVC](../ud04/index.md) · [Ir al Boletín UD5](../../ejercicios/ud05.md) · [Siguiente: UD6 · Acceso a datos (rusqlite y Laravel Rust)](../ud06/index.md)

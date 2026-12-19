@@ -1,11 +1,11 @@
-use crate::auth::escapar_html;
 use crate::domain::{Clasificacion, Genero, ItemCatalogo, Rol, Usuario};
 use crate::storage::{AlmacenMemoria, RepositorioCatalogo};
+use minijinja::{Environment, context};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use tracing::{info, warn};
 
 const COOKIE_SESION: &str = "DWES_SID";
@@ -202,7 +202,11 @@ pub fn manejar_peticion(req: &HttpRequest, almacen: &Arc<AlmacenMemoria>) -> Htt
                 return HttpResponse::html(
                     403,
                     "Forbidden",
-                    render_pagina("Acceso denegado", "<p>Solo el rol Admin puede añadir películas.</p>", Some(&u)),
+                    render_mensaje(
+                        "Acceso denegado",
+                        "Solo el rol Admin puede añadir películas.",
+                        Some(&u),
+                    ),
                 );
             }
             let form = parse_urlencoded(&req.body);
@@ -226,60 +230,80 @@ pub fn manejar_peticion(req: &HttpRequest, almacen: &Arc<AlmacenMemoria>) -> Htt
                 Err(e) => HttpResponse::html(
                     422,
                     "Unprocessable Entity",
-                    render_pagina("Error de validación", &format!("<p>{}</p>", escapar_html(&e.to_string())), Some(&u)),
+                    render_mensaje("Error de validación", &e.to_string(), Some(&u)),
                 ),
             }
         }
         _ => HttpResponse::html(
             404,
             "Not Found",
-            render_pagina("404", "<p>Ruta no encontrada en Netflix Rust.</p>", usuario.as_ref()),
+            render_mensaje("404", "Ruta no encontrada en Netflix Rust.", usuario.as_ref()),
         ),
     }
+}
+
+fn motor_plantillas() -> &'static Environment<'static> {
+    static ENV: OnceLock<Environment<'static>> = OnceLock::new();
+    ENV.get_or_init(|| {
+        let mut env = Environment::new();
+        env.add_template("base.html", include_str!("../../templates/base.html"))
+            .expect("plantilla base.html válida");
+        env.add_template("catalogo.html", include_str!("../../templates/catalogo.html"))
+            .expect("plantilla catalogo.html válida");
+        env.add_template("login.html", include_str!("../../templates/login.html"))
+            .expect("plantilla login.html válida");
+        env.add_template("mensaje.html", include_str!("../../templates/mensaje.html"))
+            .expect("plantilla mensaje.html válida");
+        env
+    })
+}
+
+fn usuario_ctx(usuario: Option<&Usuario>) -> Option<minijinja::Value> {
+    usuario.map(|u| {
+        context! {
+            nombre => &u.nombre,
+            rol => u.rol.to_string(),
+        }
+    })
 }
 
 fn render_catalogo(items: &[ItemCatalogo], usuario: Option<&Usuario>, flash: Option<&str>) -> String {
-    let mut cuerpo = String::new();
-    if let Some(msg) = flash {
-        cuerpo.push_str(&format!("<p style='color:green'><strong>{}</strong></p>", escapar_html(msg)));
-    }
-    cuerpo.push_str("<ul>");
-    for item in items {
-        let c = item.como_contenido();
-        cuerpo.push_str(&format!("<li>{}</li>", escapar_html(&c.resumen())));
-    }
-    cuerpo.push_str("</ul>");
-    render_pagina("Catálogo · Netflix Rust (sin framework)", &cuerpo, usuario)
+    let resumenes: Vec<String> = items
+        .iter()
+        .map(|item| item.como_contenido().resumen())
+        .collect();
+    motor_plantillas()
+        .get_template("catalogo.html")
+        .expect("catalogo.html")
+        .render(context! {
+            titulo => "Catálogo · Netflix Rust (sin framework)",
+            usuario => usuario_ctx(usuario),
+            flash => flash,
+            resumenes => resumenes,
+        })
+        .expect("render catalogo")
 }
 
 fn render_login(error: Option<&str>) -> String {
-    let err_html = error
-        .map(|e| format!("<p style='color:#c00'>{}</p>", escapar_html(e)))
-        .unwrap_or_default();
-    let body = format!(
-        "{err_html}<form method='POST' action='/login'>
-         <label>Email <input name='email' type='email' required></label><br>
-         <label>Contraseña <input name='password' type='password' required></label><br>
-         <button type='submit'>Entrar</button>
-         </form>"
-    );
-    render_pagina("Iniciar sesión", &body, None)
+    motor_plantillas()
+        .get_template("login.html")
+        .expect("login.html")
+        .render(context! {
+            titulo => "Iniciar sesión",
+            usuario => Option::<minijinja::Value>::None,
+            error => error,
+        })
+        .expect("render login")
 }
 
-fn render_pagina(titulo: &str, contenido: &str, usuario: Option<&Usuario>) -> String {
-    let nav = match usuario {
-        Some(u) => format!(
-            "<span>{} ({})</span> <form style='display:inline' method='POST' action='/logout'><button>Salir</button></form>",
-            escapar_html(&u.nombre),
-            u.rol
-        ),
-        None => "<a href='/login'>Iniciar sesión</a>".into(),
-    };
-    format!(
-        "<!doctype html><html lang='es'><head><meta charset='utf-8'><title>{}</title></head>
-         <body><header><a href='/'><strong>Netflix Rust</strong></a> · {nav}</header>
-         <main><h1>{}</h1>{contenido}</main></body></html>",
-        escapar_html(titulo),
-        escapar_html(titulo)
-    )
+fn render_mensaje(titulo: &str, mensaje: &str, usuario: Option<&Usuario>) -> String {
+    motor_plantillas()
+        .get_template("mensaje.html")
+        .expect("mensaje.html")
+        .render(context! {
+            titulo => titulo,
+            usuario => usuario_ctx(usuario),
+            mensaje => mensaje,
+        })
+        .expect("render mensaje")
 }
