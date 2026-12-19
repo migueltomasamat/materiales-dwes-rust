@@ -6,7 +6,7 @@ hide:
 
 # Desarrollo Web en Entorno Servidor · Edición Rust
 
-**2.º Curso · Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW)** · **Versión [`v0.1.0-alpha.2`](versiones.md)**
+**2.º Curso · Ciclo Formativo de Grado Superior en Desarrollo de Aplicaciones Web (DAW)** · **Versión [`v0.1.0-alpha.3`](versiones.md)**
 
 !!! info "Stack tecnológico del curso"
     Estos apuntes desarrollan el módulo **DWES (2.º DAW)** sobre **Rust 1.100 (Edition 2024)** (sin framework en UD2–UD5) y **Laravel for Rust v0.4 (beta)** (en UD6–UD9). Para la edición anterior en PHP 8.6 + Laravel 13, puedes consultar [`materiales-dwes` v1.0.0](https://migueltomasamat.github.io/materiales-dwes/).

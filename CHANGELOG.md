@@ -2,6 +2,12 @@
 
 Este proyecto sigue [Versionado Semántico 2.0.0](https://semver.org/lang/es/). Al encontrarse **Laravel for Rust v0.4** todavía en fase **beta**, las publicaciones iniciales emplean etiquetas *pre-release* (`0.1.0-alpha.x` / `0.1.0-beta.x`) hasta validar el temario completo en el aula.
 
+## [0.1.0-alpha.3] - 2026-12-19
+
+### Añadido
+
+- **Contenidos mínimos exigibles (`docs/guia/index.md`):** tabla por unidad y RA (`UD1`–`UD9` / `RA1`–`RA9`), condiciones transversales mínimas de calidad y seguridad, y delimitación respecto a los contenidos de ampliación (niveles Notable y Excelente).
+
 ## [0.1.0-alpha.2] - 2026-12-19
 
 ### Cambiado (revisión docente de los 7 puntos pedagógicos)

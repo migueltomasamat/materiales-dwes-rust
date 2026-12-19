@@ -1,4 +1,4 @@
-# DWES · Desarrollo Web en Entorno Servidor (Edición Rust · `v0.1.0-alpha.2`)
+# DWES · Desarrollo Web en Entorno Servidor (Edición Rust · `v0.1.0-alpha.3`)
 
 Apuntes públicos, boletines de ejercicios, rúbricas de evaluación (`RA1`–`RA9`) y proyectos reales en **Rust 1.100 (Edition 2024)** y **Laravel for Rust v0.4 (beta)** para **2.º DAW** *(primera impartición prevista: **enero de 2028**)*, construidos con **Zensical** y desplegados en **GitHub Pages**.
 

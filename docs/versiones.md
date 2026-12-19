@@ -7,10 +7,14 @@ hide:
 
 Los apuntes de **Desarrollo Web en Entorno Servidor (Edición Rust · 2.º DAW)** siguen [Versionado Semántico (SemVer)](https://semver.org/lang/es/) (`MAJOR.MINOR.PATCH[-prerelease]`).
 
-- **Versión actual:** **`v0.1.0-alpha.2`** *(19 de diciembre de 2026)* — **Rust 1.100.1 (Edition 2024)** y **Laravel for Rust v0.4.0 (beta)**.
+- **Versión actual:** **`v0.1.0-alpha.3`** *(19 de diciembre de 2026)* — **Rust 1.100.1 (Edition 2024)** y **Laravel for Rust v0.4.0 (beta)**.
 - **Edición anterior de referencia (PHP 8.6 + Laravel 13):** [materiales-dwes `v1.0.0`](https://migueltomasamat.github.io/materiales-dwes/).
 
 ## Historial de publicaciones
+
+### `v0.1.0-alpha.3` — 19 de diciembre de 2026
+
+- **Contenidos mínimos en la guía didáctica:** definidos los contenidos mínimos exigibles para los 9 RAs (`UD1`–`UD9`), condiciones transversales mínimas de calidad/seguridad y frontera con los niveles Notable y Excelente en `docs/guia/index.md`.
 
 ### `v0.1.0-alpha.2` — 19 de diciembre de 2026
 

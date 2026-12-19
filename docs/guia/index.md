@@ -47,8 +47,28 @@ Adicionalmente, se emplearán pruebas objetivas y ejercicios autoconclusivos que
 
 ## Contenidos mínimos
 
-!!! note "Pendiente de concretar"
-    Apartado reservado para los contenidos mínimos exigibles del módulo.
+Para superar el módulo profesional, el alumnado deberá demostrar el dominio práctico de los siguientes contenidos mínimos (correspondientes al **Nivel 3 · Suficiente** de las [rúbricas de evaluación](resultados-aprendizaje/index.md)):
+
+| Unidad / RA | Contenidos mínimos exigibles |
+| :---: | :--- |
+| **UD1 · [RA1](resultados-aprendizaje/ra1.md)** *(2 %)* | Diferenciar ejecución en cliente y servidor, páginas estáticas frente a dinámicas (SSR vs. SPA) y arquitectura de 3 capas / MVC. Configurar el entorno de trabajo (**Rust 1.100**, `cargo`, **VS Code + `rust-analyzer`**) y ejecutar una aplicación y sus pruebas desde consola (`cargo run`, `cargo test`). |
+| **UD2 · [RA2](resultados-aprendizaje/ra2.md)** *(10 %)* | Aplicar la sintaxis básica de Rust (`let`/`let mut`, tipos estáticos, `String`/`&str`, *ownership* y préstamos básicos `&T`/`&mut T`, permitiéndose `.clone()` sin penalización en UD2–UD4), gestionar `Option<T>` y `Result<T, E>` con `match`, y atender rutas HTTP básicas sobre `std::net::TcpListener`. |
+| **UD3 · [RA3](resultados-aprendizaje/ra3.md)** *(20 %)* | Utilizar estructuras de control (`if`, `match`, `for`), colecciones (**`Vec<T>`** y **`HashMap<K, V>`**), funciones, formularios web `GET`/`POST` con redirección PRG, propagación de errores con `?` (**sin `.unwrap()` ni `.expect()` en rutas HTTP**), serialización básica con `serde_json` (ocultando secretos con `#[serde(skip_serializing)]`) y plantillas **MiniJinja** con auto-escape XSS. |
+| **UD4 · [RA5](resultados-aprendizaje/ra5.md)** *(10 %)* | Separar la presentación (rutas y plantillas MiniJinja) de la lógica de negocio (`domain`) y la persistencia (`storage`) usando **`struct` + `impl`**, visibilidad por módulos (`pub`), polimorfismo idiomático con **`enum` y `trait`** (sin emular herencia de clases) y errores de dominio con `thiserror`. |
+| **UD5 · [RA4](resultados-aprendizaje/ra4.md)** *(15 %)* | Mantener el estado y la seguridad básica de una aplicación web: **cookies `HttpOnly`/`SameSite`**, sesiones en servidor sobre el almacén concurrente de la plantilla base (`Arc<RwLock<...>>`), autenticación con *hash* seguro (**Argon2id**, nunca contraseñas en texto plano), control de acceso por roles (`403 Forbidden`), trazabilidad básica (`tracing`) y pruebas automatizadas con `cargo test`. |
+| **UD6 · [RA6](resultados-aprendizaje/ra6.md)** *(10 %)* | Comprender la ejecución asíncrona con **`async/await`** y realizar un **CRUD completo y seguro** sobre base de datos relacional: sentencias preparadas (`?1`) frente a inyección SQL y transacciones en **`rusqlite` (SQLite)**; y en **Laravel for Rust**, migraciones *forward-only*, modelos `#[model]` y consultas filtradas con precarga **`.with(...)`** evitando consultas N+1. |
+| **UD7 · [RA8](resultados-aprendizaje/ra8.md)** *(8 %)* | Construir una funcionalidad web completa en **Laravel for Rust** combinando rutas, validación tipada (`Valid<T>`), relaciones entre modelos, autenticación y políticas de autorización (`#[policy]`) e interfaz conectada con **Inertia v3 + React**. |
+| **UD8 · [RA7](resultados-aprendizaje/ra7.md)** *(15 %)* | Diseñar, implementar y verificar una **API REST JSON** con códigos HTTP adecuados (`200`, `201`, `204`, `401`, `403`, `404`, `422`), autenticación *stateless* con token Bearer (`RequestGuard`), consumo básico de un servicio web externo y pruebas automatizadas funcionales con **`#[laravel::test]`**. |
+| **UD9 · [RA9](resultados-aprendizaje/ra9.md)** *(10 %)* | Aislar al menos una regla de negocio en dominio puro, generar una consulta agregada/analítica o combinar información procedente de un repositorio externo, y justificar medidas básicas de seguridad (OWASP Top 10: SQLi, XSS y control de acceso roto) y escalabilidad (índices SQL, caché, colas y *rate limiting*). |
+
+!!! info "Condiciones transversales mínimas"
+    - El código entregado debe **compilar** y respetar el formato oficial (`cargo fmt`).
+    - **Seguridad básica obligatoria:** prohibido concatenar SQL con entrada del usuario, almacenar contraseñas en texto plano, exponer secretos en JSON o subir credenciales reales al repositorio Git.
+    - A partir de **UD3**, los fallos en rutas HTTP se gestionan mediante `Result` y `?` (sin `.unwrap()` ni `.expect()`).
+    - A partir de **UD5** y **UD7–UD9**, los proyectos y entregas deben superar **`cargo test`** y **`cargo clippy -- -D warnings`**.
+
+!!! note "Ampliación (niveles Notable y Excelente)"
+    Contenidos como optimización avanzada sin `.clone()` con *lifetimes* explícitos, Docker *multi-stage* `--offline`, columnas `BLOB`, *workflows* duraderos multi-paso (`#[workflow]`), diseño profundo de los 20 patrones de *System Design*, funciones de ventana SQL avanzadas (`RANK() OVER`), *mocks* complejos de colas/HTTP externos y documentación OpenAPI 3.1 completa forman parte de los niveles **Notable (7–8)** y **Excelente (9–10)** de las rúbricas.
 
 ## Bibliografía recomendada
 
